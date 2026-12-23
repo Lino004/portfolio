@@ -10,6 +10,7 @@ import type { ViteDevServer } from 'vite'
 type ContentApi = Record<string, (...args: never[]) => Promise<unknown>>
 type ServerEntry = {
   createContentApi: () => ContentApi
+  readVCard: (api: ContentApi, lang: 'fr' | 'en') => Promise<string>
   readContent: (api: ContentApi, path: string[]) => Promise<unknown>
   render: (
     url: string,
@@ -111,6 +112,15 @@ function renderPreloadLinks(
 
 app.get('/healthz', (_req, res) => {
   res.set('Cache-Control', 'no-store').type('text/plain').send('ok')
+})
+
+app.get(['/mouhayad-linoo.vcf', '/en/mouhayad-linoo.vcf'], async (req, res) => {
+  const { entry, api } = await getRuntime()
+  const vcard = await entry.readVCard(api, req.path.startsWith('/en/') ? 'en' : 'fr')
+  res
+    .attachment('mouhayad-linoo.vcf')
+    .set({ 'Content-Type': 'text/vcard; charset=utf-8', 'Cache-Control': 'public, max-age=3600' })
+    .send(vcard)
 })
 
 app.get('/api/content/*path', async (req, res, next) => {

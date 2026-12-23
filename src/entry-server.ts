@@ -32,3 +32,4 @@ export async function render(url: string, api: ContentApi) {
 
 export { default as createContentApi } from '@/server/content'
 export { readContent } from '@/server/content-routes'
+export { readVCard } from '@/server/vcard'

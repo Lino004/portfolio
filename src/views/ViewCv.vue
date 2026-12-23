@@ -25,7 +25,7 @@ const { data, isError, refetch } = useCv()
     <div class="pf-cv-toolbar">
       <CvProfiles :current="data.profile" />
       <BaseButton class="ln-needs-js" variant="outline" glyph="↗" @click="shareLink(t.cv.copied)">{{
-        t.cv.share
+        t.share
       }}</BaseButton>
     </div>
     <CvSheet :key="data.profile" :cv="data" />

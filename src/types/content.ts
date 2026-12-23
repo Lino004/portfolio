@@ -111,8 +111,16 @@ export interface CvContent {
   updated: string
 }
 
+/** Carrés noirs d'un QR code, en un tracé SVG de `size` unités de côté. */
+export interface QrCode {
+  size: number
+  path: string
+}
+
 export interface CardContent {
   identity: Identity
+  /** Contient la vCard. */
+  qr: QrCode
 }
 
 /** Lue en direct par le serveur, en HTTP par le navigateur. */

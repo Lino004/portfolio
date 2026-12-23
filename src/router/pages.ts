@@ -19,6 +19,12 @@ export const PATHS: Record<PageName, Record<Lang, string>> = {
   notFound: { fr: '/:pathMatch(.*)*', en: '/en/:pathMatch(.*)*' },
 }
 
+/** Fichiers servis par Express, à garder égaux aux routes de `server.ts`. */
+export const VCARD_PATHS: Record<Lang, string> = {
+  fr: '/mouhayad-linoo.vcf',
+  en: '/en/mouhayad-linoo.vcf',
+}
+
 /** Ancres des sections de l'accueil. */
 export const SECTION_IDS: Record<SectionName, Record<Lang, string>> = {
   about: { fr: 'a-propos', en: 'about' },
