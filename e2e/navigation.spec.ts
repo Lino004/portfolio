@@ -26,7 +26,7 @@ test('changer de page déplace le focus dans le contenu', async ({ page }) => {
   await page.goto('/')
   await hydrated(page)
 
-  await page.getByRole('link', { name: 'Voir mon CV' }).click()
+  await page.getByRole('link', { name: 'Voir mon CV', exact: true }).click()
 
   await expect(page).toHaveURL('/cv')
   await expect(page.getByRole('main')).toBeFocused()
