@@ -24,6 +24,10 @@ const fr = {
     iam: 'Je suis',
     seeProjects: 'Voir mes projets',
     seeCv: 'Voir mon CV',
+    hello: 'Bonjour\u00a0!',
+    ring: 'FULLSTACK · VUE.JS · .NET · DAKAR · ',
+    years: 'ans d’expérience',
+    codeComment: 'construisons quelque chose',
     sections: {
       about: 'Un développeur fullstack habitué aux produits qui tournent en production.',
       stack: 'Les outils que j’utilise au quotidien',

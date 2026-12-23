@@ -26,6 +26,10 @@ const en: Messages = {
     iam: 'I’m',
     seeProjects: 'See my projects',
     seeCv: 'See my resume',
+    hello: 'Hello!',
+    ring: 'FULLSTACK · VUE.JS · .NET · DAKAR · ',
+    years: 'years of experience',
+    codeComment: 'let’s build something',
     sections: {
       about: 'A fullstack developer used to products that run in production.',
       stack: 'Tools I use every day',

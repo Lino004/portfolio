@@ -69,6 +69,8 @@ export interface SiteContent {
 
 export interface HomeContent {
   identity: Identity
+  /** Années d'expérience, pour le badge : « 8+ ». */
+  years: string
   pitch: string
   about: string[]
   stats: Stat[]

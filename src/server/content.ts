@@ -90,6 +90,7 @@ const createContentApi = ({ now = () => new Date() }: IOptions = {}): ContentApi
       localize(
         {
           identity: toIdentity(lang),
+          years: home.years,
           pitch: pick(home.pitch, lang),
           about: pick(home.about, lang),
           stats: home.stats.map(({ value, label }) => ({

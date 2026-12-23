@@ -70,6 +70,7 @@ export interface CvSource {
 }
 
 export interface HomeSource {
+  years: string
   pitch: Text
   about: TextList
   stats: { value: Text; label: Text }[]
