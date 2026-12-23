@@ -91,6 +91,11 @@ const fr = {
     title: 'Ma carte de visite',
     intro:
       'Toutes mes coordonnées en un coup d’œil. Cliquez sur une icône pour ouvrir le lien, retournez la carte pour scanner le QR code.',
+    front: 'Recto de la carte',
+    back: 'Verso de la carte',
+    mail: 'Envoyer un email à',
+    scan: 'Scannez pour m’ajouter à vos contacts',
+    qr: 'QR code contenant la fiche contact (vCard) de Mouhayad',
   },
   notFound: {
     title: 'Page introuvable',

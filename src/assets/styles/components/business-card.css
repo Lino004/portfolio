@@ -122,6 +122,10 @@
   letter-spacing: -0.02em;
   padding-top: 0.6cqw;
 }
+/* Contre l'arobase, même quand les icônes du dessous sont plus larges. */
+.ln-bcard__address b:first-of-type {
+  justify-self: end;
+}
 .ln-bcard__address b.ln-bcard__at {
   color: var(--accent);
   letter-spacing: 0;
@@ -275,6 +279,12 @@
   font-weight: 500;
   white-space: nowrap;
 }
+/* Le texte anglais ne tient pas sur une ligne à côté du QR code. */
+@container (max-width: 480px) {
+  .ln-bcard__avail {
+    white-space: normal;
+  }
+}
 .ln-bcard__avail i {
   width: 1.2cqw;
   height: 1.2cqw;
@@ -303,6 +313,12 @@
   border-radius: 2.4cqw;
   padding: 1.6cqw;
   box-shadow: 0 1.6cqw 3cqw rgba(16, 20, 58, 0.3);
+}
+/* Sur téléphone, le QR code prend toute sa colonne : il doit rester scannable. */
+@container (max-width: 480px) {
+  .ln-bcard__qr {
+    max-width: none;
+  }
 }
 .ln-bcard__qr svg {
   display: block;
@@ -350,4 +366,22 @@
 }
 .ln-bcard__mono span {
   color: var(--accent);
+}
+/* Sans JavaScript, la carte ne se retourne pas : les deux faces l'une sous l'autre. */
+@media (scripting: none) {
+  .ln-bcard {
+    cursor: auto;
+    user-select: auto;
+    -webkit-user-select: auto;
+  }
+  .ln-bcard__inner {
+    aspect-ratio: auto;
+    display: grid;
+    gap: 24px;
+  }
+  .ln-bcard__face {
+    position: relative;
+    aspect-ratio: 85/55;
+    transform: none;
+  }
 }

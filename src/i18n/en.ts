@@ -92,6 +92,11 @@ const en: Messages = {
     title: 'My business card',
     intro:
       'All my contact details at a glance. Click an icon to open the link, flip the card to scan the QR code.',
+    front: 'Card front',
+    back: 'Card back',
+    mail: 'Email',
+    scan: 'Scan to add me to your contacts',
+    qr: 'QR code containing Mouhayad’s contact card (vCard)',
   },
   notFound: {
     title: 'Page not found',

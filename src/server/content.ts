@@ -4,6 +4,8 @@ import home from '@/content/home'
 import identitySource from '@/content/identity'
 import projects from '@/content/projects'
 import { frenchSpacing, monthPeriod, yearPeriod } from '@/server/format'
+import createQrCode from '@/server/qr-code'
+import { createShortVCard } from '@/server/vcard'
 import {
   CV_PROFILES,
   type ContentApi,
@@ -147,7 +149,10 @@ const createContentApi = ({ now = () => new Date() }: IOptions = {}): ContentApi
       )
     },
 
-    getCard: async (lang) => localize({ identity: toIdentity(lang) }, lang),
+    getCard: async (lang) => {
+      const identity = toIdentity(lang)
+      return localize({ identity, qr: createQrCode(createShortVCard(identity)) }, lang)
+    },
   }
 }
 
