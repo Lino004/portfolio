@@ -2,6 +2,7 @@
 import SectionHeading from '@/components/base/SectionHeading.vue'
 import HomeAbout from '@/components/home/HomeAbout.vue'
 import HomeHero from '@/components/home/HomeHero.vue'
+import HomeStack from '@/components/home/HomeStack.vue'
 import useLang from '@/composables/useLang'
 import useMessages from '@/composables/useMessages'
 import { SECTION_IDS } from '@/router/pages'
@@ -31,14 +32,7 @@ const anchor = (section: SectionName) => ({
     :paragraphs="content.about"
     :stats="content.stats"
   />
-  <section v-bind="anchor('stack')" class="pf-section ln-container" aria-labelledby="stack-title">
-    <SectionHeading
-      :index="2"
-      :label="t.nav.stack"
-      :title="t.home.sections.stack"
-      title-id="stack-title"
-    />
-  </section>
+  <HomeStack v-bind="anchor('stack')" :index="2" :groups="content.stack" />
   <section
     v-bind="anchor('projects')"
     class="pf-section ln-container"
