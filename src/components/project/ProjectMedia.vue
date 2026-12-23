@@ -9,9 +9,11 @@ import type { ProjectId } from '@/types/content'
 interface IProps {
   id: ProjectId
   name: string
+  /** Format 16/9, au lieu de 2/1. */
+  wide?: boolean
 }
 
-const { id, name } = defineProps<IProps>()
+const { id, name, wide = false } = defineProps<IProps>()
 
 const brand = computed(() => BRANDS[id])
 </script>
@@ -19,6 +21,7 @@ const brand = computed(() => BRANDS[id])
 <template>
   <div
     class="ln-project__media"
+    :class="{ 'ln-project__media--wide': wide }"
     :style="{
       '--brand-bg': brand.background,
       '--fg-rgb': brand.dark ? '255, 255, 255' : undefined,

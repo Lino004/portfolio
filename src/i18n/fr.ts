@@ -61,6 +61,7 @@ const fr = {
     title: 'Les projets sur lesquels j’ai travaillé',
     intro:
       'PWA, SaaS multi-tenant, API et back-offices\u00a0: chaque projet est présenté avec le problème à résoudre, la solution livrée et la stack utilisée.',
+    contact: 'Discutons de votre projet',
   },
   cv: {
     crumb: 'cv',

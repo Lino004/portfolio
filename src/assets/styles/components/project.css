@@ -113,6 +113,10 @@
 .ln-project--featured .ln-ps dd {
   font-size: 15px;
 }
+.ln-project--detailed .ln-project__body {
+  padding: 26px;
+  gap: 14px;
+}
 .ln-ps {
   margin: 0;
   display: flex;
