@@ -71,6 +71,7 @@ describe('contenu', () => {
     expect(backend.title).toBe('Développeur Backend Senior - Node.js / .NET')
     expect(fullstack.education).toHaveLength(3)
     expect(backend.education).toHaveLength(2)
+    expect(backend.education[0]?.period).toBe('oct. 2020 – juin 2023')
   })
 
   it('donne l’année courante', async () => {

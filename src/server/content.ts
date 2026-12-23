@@ -133,10 +133,10 @@ const createContentApi = ({ now = () => new Date() }: IOptions = {}): ContentApi
             toCvExperience(findById(experiences, id), lang, profile),
           ),
           project: { name, url, highlights: pick(cv.project, lang) },
-          education: education.slice(0, cv.educationCount).map(({ title, school, period }) => ({
-            title: pick(title, lang),
-            school: pick(school, lang),
-            period,
+          education: education.slice(0, cv.educationCount).map((source) => ({
+            title: pick(source.title, lang),
+            school: pick(source.school, lang),
+            period: monthPeriod(source, lang),
           })),
           languages: languages.map((language) => ({
             name: pick(language.name, lang),

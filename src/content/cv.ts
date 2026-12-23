@@ -1,5 +1,5 @@
 import type { CvProfile } from '@/types/content'
-import type { CvSource, Translatable } from '@/types/content-source'
+import type { CvSource, EducationSource, Translatable } from '@/types/content-source'
 
 type Text = Translatable<string>
 
@@ -320,14 +320,15 @@ export const cvs: Record<CvProfile, CvSource> = {
   },
 }
 
-export const education: { title: Text; school: Text; period: string }[] = [
+export const education: EducationSource[] = [
   {
     title: {
       fr: 'Master Conception et Développement de Solutions Digitales',
       en: 'Master’s in Digital Solutions Design and Development',
     },
     school: 'ISM Dakar, Digital Campus',
-    period: '2020 – 2023',
+    start: '2020-10',
+    end: '2023-06',
   },
   {
     title: {
@@ -335,15 +336,17 @@ export const education: { title: Text; school: Text; period: string }[] = [
       en: 'Bachelor’s in Telecommunications and Computer Networks',
     },
     school: 'Institut Cerco, Cotonou',
-    period: '2014 – 2017',
+    start: '2014-10',
+    end: '2017-06',
   },
   {
     title: {
       fr: 'Baccalauréat série C',
       en: 'Baccalaureate, Mathematics & Science (série C)',
     },
-    school: 'Collège Davie, Porto-Novo',
-    period: '2014',
+    school: 'Collège Davié, Porto-Novo',
+    start: '2013-10',
+    end: '2014-06',
   },
 ]
 
