@@ -6,10 +6,11 @@
   "scripts": {
     "dev": "node server.ts",
     "start": "node server.ts --prod",
-    "build": "run-p type-check build:app",
+    "build": "run-p type-check build:app && pnpm build:media",
     "build:app": "run-s build:client build:server",
     "build:client": "vite build --outDir dist/client --ssrManifest",
     "build:server": "vite build --ssr src/entry-server.ts --outDir dist/server",
+    "build:media": "node scripts/generate-media.ts",
     "size": "node scripts/check-bundle.ts",
     "test:unit": "vitest",
     "test:e2e": "playwright test",
