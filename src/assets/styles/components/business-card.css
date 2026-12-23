@@ -24,6 +24,13 @@
   aspect-ratio: 85/55;
   transform-style: preserve-3d;
   will-change: transform;
+  transition: transform 0.9s cubic-bezier(0.2, 0.85, 0.25, 1.15);
+}
+.ln-bcard__inner--following {
+  transition: transform 0.1s linear;
+}
+.ln-bcard--dragging {
+  cursor: grabbing;
 }
 .ln-bcard__face {
   --fg-rgb: 255, 255, 255;

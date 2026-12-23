@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useQuery } from '@tanstack/vue-query'
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
+import BaseButton from '@/components/base/BaseButton.vue'
 import BreadCrumb from '@/components/base/BreadCrumb.vue'
 import ContentError from '@/components/base/ContentError.vue'
 import BusinessCard from '@/components/card/BusinessCard.vue'
@@ -15,6 +16,8 @@ const lang = useLang()
 const t = useMessages()
 const api = useContentApi()
 const { data, isError, refetch } = useQuery(computed(() => cardOptions(api, lang.value)))
+
+const flipped = ref(false)
 </script>
 
 <template>
@@ -26,7 +29,19 @@ const { data, isError, refetch } = useQuery(computed(() => cardOptions(api, lang
       <h1 class="ln-h1">{{ t.card.title }}</h1>
       <p class="ln-lead ln-lead--lg">{{ t.card.intro }}</p>
     </div>
-    <BusinessCard :identity="data.identity" :qr="data.qr" style="margin-top: 8px" />
+    <BusinessCard
+      v-model:flipped="flipped"
+      :identity="data.identity"
+      :qr="data.qr"
+      style="margin-top: 8px"
+    />
+    <p class="pf-hint ln-needs-js">{{ t.card.hint }}</p>
+    <div class="pf-actions pf-actions--center">
+      <BaseButton class="ln-needs-js" size="lg" @click="flipped = !flipped">
+        <span aria-hidden="true">↻</span
+        ><span>{{ flipped ? t.card.showFront : t.card.showBack }}</span>
+      </BaseButton>
+    </div>
   </div>
   <ContentError v-else-if="isError" @retry="refetch()" />
 </template>
