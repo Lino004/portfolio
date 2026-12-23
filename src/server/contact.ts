@@ -1,20 +1,29 @@
 import createMailer, { type MailEnv, type SendMail } from '@/server/mailer'
-import type { ContactErrors } from '@/types/contact'
+import createRateLimit from '@/server/rate-limit'
+import { HONEYPOT, type ContactErrors } from '@/types/contact'
 import { validateContact } from '@/utils/contact'
 
 interface IOptions {
   send: SendMail
+  allow: (ip: string) => boolean
 }
 interface IReply {
-  status: 204 | 400 | 502
+  status: 204 | 400 | 429 | 502
   fields?: ContactErrors
 }
 
+const isTrapped = (body: unknown) =>
+  typeof body === 'object' && body !== null && HONEYPOT in body && Boolean(body[HONEYPOT])
+
 export const createContactHandler =
-  ({ send }: IOptions) =>
-  async (body: unknown): Promise<IReply> => {
+  ({ send, allow }: IOptions) =>
+  async (body: unknown, ip: string): Promise<IReply> => {
+    // Même réponse qu'un envoi réussi : le robot n'apprend rien.
+    if (isTrapped(body)) return { status: 204 }
+
     const { message, errors, valid } = validateContact(body)
     if (!valid) return { status: 400, fields: errors }
+    if (!allow(ip)) return { status: 429 }
 
     try {
       await send(message)
@@ -26,7 +35,9 @@ export const createContactHandler =
     }
   }
 
+/** À créer une fois par processus : porte le compteur de la limitation de débit. */
 export const createContact = (env: MailEnv) =>
   createContactHandler({
     send: createMailer(env),
+    allow: createRateLimit({ max: 5, windowMs: 60 * 60 * 1000 }),
   })

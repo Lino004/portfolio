@@ -8,7 +8,10 @@ import type { ErrorRequestHandler } from 'express'
 import type { ViteDevServer } from 'vite'
 
 type ContentApi = Record<string, (...args: never[]) => Promise<unknown>>
-type Contact = (body: unknown) => Promise<{ status: number; fields?: Record<string, string> }>
+type Contact = (
+  body: unknown,
+  ip: string,
+) => Promise<{ status: number; fields?: Record<string, string> }>
 type ServerEntry = {
   createContact: (env: NodeJS.ProcessEnv) => Contact
   createContentApi: () => ContentApi
@@ -42,11 +45,14 @@ const isProd = process.argv.includes('--prod')
 const port = Number(process.env.PORT ?? 5173)
 const root = import.meta.dirname
 const shutdownTimeout = 10_000
-const env = { MAIL_TRANSPORT: 'console', ...process.env }
+// En production, l'envoi simulé se demande explicitement : sinon les messages se perdraient sans bruit.
+const env = { MAIL_TRANSPORT: isProd ? 'resend' : 'console', ...process.env }
 
 const app = express()
 
 app.disable('x-powered-by')
+// Caddy, sur le même hôte ou le réseau Docker. Sans cela, tous les visiteurs partageraient son IP.
+app.set('trust proxy', ['loopback', 'uniquelocal'])
 app.use(compression())
 
 let vite: ViteDevServer | undefined
@@ -85,13 +91,15 @@ if (isProd) {
   })
   vite = devServer
   app.use(devServer.middlewares)
+  // Gardé d'une requête à l'autre pour son compteur : redémarrer après l'avoir modifié.
+  let contact: Contact | undefined
 
   getRuntime = async () => {
     const entry = (await devServer.ssrLoadModule('/src/entry-server.ts')) as ServerEntry
     return {
       entry,
       api: entry.createContentApi(),
-      contact: entry.createContact(env),
+      contact: (contact ??= entry.createContact(env)),
       template: async (url) =>
         devServer.transformIndexHtml(url, await readFile(resolve(root, 'index.html'), 'utf-8')),
     }
@@ -138,7 +146,7 @@ app.get('/api/content/*path', async (req, res, next) => {
 
 app.post('/api/contact', express.json({ limit: '10kb' }), async (req, res) => {
   const { contact } = await getRuntime()
-  const { status, fields } = await contact(req.body)
+  const { status, fields } = await contact(req.body, req.ip ?? '')
   res.status(status).set('Cache-Control', 'no-store')
   if (fields) res.json({ error: 'Champs invalides', fields })
   else res.end()
