@@ -6,3 +6,17 @@ export type ButtonSize = 'sm' | 'md' | 'lg'
 export type ChipVariant = 'tag' | 'accent' | 'success' | 'on-accent'
 
 export type Theme = 'light' | 'dark'
+
+export interface BrandImage {
+  src: string
+  size: [width: number, height: number]
+  /** Recadre au lieu d'ajuster. */
+  cover?: boolean
+}
+export interface Brand {
+  logo: BrandImage
+  icon: BrandImage
+  background: string
+  dot: string
+  dark?: boolean
+}

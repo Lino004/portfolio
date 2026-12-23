@@ -18,7 +18,7 @@ test('le premier chargement n’appelle pas l’API, une navigation l’appelle 
   await hydrated(page)
   expect(calls).toEqual([])
 
-  await page.getByRole('link', { name: 'Voir mon CV' }).click()
+  await page.getByRole('link', { name: 'Voir mon CV', exact: true }).click()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Mon CV')
   expect(calls).toEqual(['/api/content/fr/cv/fullstack'])
 
@@ -33,7 +33,7 @@ test('un contenu indisponible se signale et se recharge', async ({ page }) => {
   await page.goto('/')
   await hydrated(page)
 
-  await page.getByRole('link', { name: 'Voir mon CV' }).click()
+  await page.getByRole('link', { name: 'Voir mon CV', exact: true }).click()
   await expect(page).toHaveURL('/cv')
   await expect(page.getByRole('alert')).toContainText('Le contenu n’a pas pu être chargé.')
 

@@ -24,6 +24,22 @@ const fr = {
     iam: 'Je suis',
     seeProjects: 'Voir mes projets',
     seeCv: 'Voir mon CV',
+    hello: 'Bonjour\u00a0!',
+    ring: 'FULLSTACK · VUE.JS · .NET · DAKAR · ',
+    years: 'ans d’expérience',
+    codeComment: 'construisons quelque chose',
+    contactMe: 'Me contacter',
+    allProjects: 'Voir tous les projets',
+    current: 'En cours',
+    fullCv: 'Voir mon CV complet',
+    openCv: 'Ouvrir',
+    cvFeatures: ['3 profils', 'PDF A4', 'Lien partageable', 'FR / EN'],
+    intros: {
+      projects:
+        'Une sélection de produits livrés et maintenus en production. Chaque projet est détaillé\u00a0: problème, solution, stack.',
+      experience: '8 ans de missions, souvent en parallèle, sur des produits SaaS.',
+      cv: 'Consultez mon CV complet en ligne, choisissez la version qui correspond à votre besoin et téléchargez-la en PDF ou partagez-la.',
+    },
     sections: {
       about: 'Un développeur fullstack habitué aux produits qui tournent en production.',
       stack: 'Les outils que j’utilise au quotidien',
@@ -32,6 +48,13 @@ const fr = {
       cv: 'Mon CV, adapté à votre poste',
       contact: 'Discutons de votre prochain poste en remote',
     },
+  },
+  project: {
+    featured: 'Projet phare',
+    inProduction: 'En production',
+    problem: 'Problème',
+    solution: 'Solution',
+    visit: 'Voir le site',
   },
   projects: {
     crumb: 'projets',

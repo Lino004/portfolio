@@ -18,7 +18,9 @@ const links = computed(() => {
 
   return LANGS.map((lang) => ({
     lang,
-    to: { ...toPage(known ? page : 'home', lang), query: known ? route.query : {} },
+    to: known
+      ? { ...toPage(page, lang), params: route.params, query: route.query }
+      : toPage('home', lang),
     current: lang === current ? ('true' as const) : undefined,
   }))
 })

@@ -5,7 +5,7 @@ import {
   type RouterHistory,
 } from 'vue-router'
 import { cardOptions, cvOptions, homeOptions, projectsOptions } from '@/queries/content'
-import { PATHS, routeName } from '@/router/pages'
+import { cvProfile, PATHS, routeName } from '@/router/pages'
 import { LANGS } from '@/types/i18n'
 import type { PageName, RouteLoader } from '@/types/router'
 
@@ -21,11 +21,14 @@ const VIEWS: Record<PageName, () => Promise<RouteComponent>> = {
 }
 
 const LOADERS: Partial<Record<PageName, RouteLoader>> = {
-  home: ({ queryClient, api }, lang) => queryClient.ensureQueryData(homeOptions(api, lang)),
-  projects: ({ queryClient, api }, lang) => queryClient.ensureQueryData(projectsOptions(api, lang)),
-  cv: ({ queryClient, api }, lang) =>
-    queryClient.ensureQueryData(cvOptions(api, lang, 'fullstack')),
-  card: ({ queryClient, api }, lang) => queryClient.ensureQueryData(cardOptions(api, lang)),
+  home: ({ queryClient, api }, { meta }) =>
+    queryClient.ensureQueryData(homeOptions(api, meta.lang)),
+  projects: ({ queryClient, api }, { meta }) =>
+    queryClient.ensureQueryData(projectsOptions(api, meta.lang)),
+  cv: ({ queryClient, api }, { meta, params }) =>
+    queryClient.ensureQueryData(cvOptions(api, meta.lang, cvProfile(params))),
+  card: ({ queryClient, api }, { meta }) =>
+    queryClient.ensureQueryData(cardOptions(api, meta.lang)),
 }
 
 const createRoutes = (): RouteRecordRaw[] =>

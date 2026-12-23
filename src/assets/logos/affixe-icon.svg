@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="30.4" height="45.37" viewBox="0 0 30.4 45.37">
+  <defs>
+    <linearGradient id="linear-gradient" x1="0.345" y1="0.166" x2="0.739" y2="0.885" gradientUnits="objectBoundingBox">
+      <stop offset="0" stop-color="#3fa9f5"/>
+      <stop offset="1" stop-color="#3598dc"/>
+    </linearGradient>
+    <linearGradient id="linear-gradient-2" x1="0.21" y1="0.153" x2="1.605" y2="1.574" gradientUnits="objectBoundingBox">
+      <stop offset="0" stop-color="#58dbf9"/>
+      <stop offset="1" stop-color="#3598dc"/>
+    </linearGradient>
+  </defs>
+  <g id="Groupe_51" data-name="Groupe 51" transform="translate(0)">
+    <path id="Tracé_136" data-name="Tracé 136" d="M410.56,723.632l-18.055-4.1A1.936,1.936,0,0,1,391,717.64V689.833a1.936,1.936,0,0,1,1.507-1.888l18.055-4.1a1.936,1.936,0,0,1,2.366,1.888v36.014A1.936,1.936,0,0,1,410.56,723.632Z" transform="translate(-382.526 -678.311)" fill="url(#linear-gradient)"/>
+    <path id="Tracé_137" data-name="Tracé 137" d="M384.648,706.865l-18.055-4.1a1.936,1.936,0,0,1-1.507-1.888V673.067a1.936,1.936,0,0,1,1.507-1.888l18.055-4.1a1.936,1.936,0,0,1,2.366,1.888v36.014A1.936,1.936,0,0,1,384.648,706.865Z" transform="translate(-365.086 -667.026)" fill="url(#linear-gradient-2)"/>
+    <path id="Tracé_138" data-name="Tracé 138" d="M392.505,690.9A1.936,1.936,0,0,0,391,692.791v25.8l11.09,2.521a1.937,1.937,0,0,0,2.366-1.888V688.187Z" transform="translate(-382.526 -681.268)" fill="#3fa9f5" opacity="0.5"/>
+    <path id="Tracé_139" data-name="Tracé 139" d="M404.4,687.446v30.869a1.936,1.936,0,0,1-2.366,1.888l-11.007-2.5L391,718.957l12.675,2.88a1.936,1.936,0,0,0,2.366-1.888V687.086" transform="translate(-382.526 -680.527)" opacity="0.2"/>
+  </g>
+</svg>

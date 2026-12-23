@@ -1,9 +1,13 @@
 <script setup lang="ts">
+import { provide, ref } from 'vue'
 import AppFooter from '@/components/layout/AppFooter.vue'
 import AppHeader from '@/components/layout/AppHeader.vue'
 import useMessages from '@/composables/useMessages'
+import { ACTIVE_SECTION_KEY, type SectionName } from '@/types/router'
 
 const t = useMessages()
+
+provide(ACTIVE_SECTION_KEY, ref<SectionName>())
 </script>
 
 <template>

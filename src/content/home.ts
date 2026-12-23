@@ -1,6 +1,7 @@
 import type { HomeSource } from '@/types/content-source'
 
 const home: HomeSource = {
+  years: '8+',
   pitch: {
     fr: 'Je conçois et fais évoluer des SaaS multi-tenant robustes, de l’interface Vue.js à l’API Node.js ou .NET, depuis Dakar, depuis 8 ans.',
     en: 'For 8 years, I’ve been building and scaling robust multi-tenant SaaS products from Dakar, from Vue.js interfaces to Node.js or .NET APIs.',

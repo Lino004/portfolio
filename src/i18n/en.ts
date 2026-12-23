@@ -26,6 +26,22 @@ const en: Messages = {
     iam: 'I’m',
     seeProjects: 'See my projects',
     seeCv: 'See my resume',
+    hello: 'Hello!',
+    ring: 'FULLSTACK · VUE.JS · .NET · DAKAR · ',
+    years: 'years of experience',
+    codeComment: 'let’s build something',
+    contactMe: 'Get in touch',
+    allProjects: 'See all projects',
+    current: 'Current',
+    fullCv: 'See my full resume',
+    openCv: 'Open',
+    cvFeatures: ['3 profiles', 'A4 PDF', 'Shareable link', 'FR / EN'],
+    intros: {
+      projects:
+        'A selection of products shipped and maintained in production, each detailed as problem, solution and stack.',
+      experience: '8 years of work, often in parallel, on SaaS products.',
+      cv: 'Browse my full resume online, pick the version that matches your needs, then download it as a PDF or share it.',
+    },
     sections: {
       about: 'A fullstack developer used to products that run in production.',
       stack: 'Tools I use every day',
@@ -34,6 +50,13 @@ const en: Messages = {
       cv: 'My resume, tailored to your role',
       contact: 'Let’s talk about your next remote role',
     },
+  },
+  project: {
+    featured: 'Featured project',
+    inProduction: 'In production',
+    problem: 'Problem',
+    solution: 'Solution',
+    visit: 'Visit site',
   },
   projects: {
     crumb: 'projects',
