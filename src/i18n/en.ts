@@ -30,6 +30,7 @@ const en: Messages = {
     ring: 'FULLSTACK · VUE.JS · .NET · DAKAR · ',
     years: 'years of experience',
     codeComment: 'let’s build something',
+    contactMe: 'Get in touch',
     sections: {
       about: 'A fullstack developer used to products that run in production.',
       stack: 'Tools I use every day',

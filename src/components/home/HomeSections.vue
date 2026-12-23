@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import SectionHeading from '@/components/base/SectionHeading.vue'
+import HomeAbout from '@/components/home/HomeAbout.vue'
 import HomeHero from '@/components/home/HomeHero.vue'
 import useLang from '@/composables/useLang'
 import useMessages from '@/composables/useMessages'
@@ -24,14 +25,12 @@ const anchor = (section: SectionName) => ({
 
 <template>
   <HomeHero :identity="content.identity" :pitch="content.pitch" :years="content.years" />
-  <section v-bind="anchor('about')" class="pf-section ln-container" aria-labelledby="about-title">
-    <SectionHeading
-      :index="1"
-      :label="t.nav.about"
-      :title="t.home.sections.about"
-      title-id="about-title"
-    />
-  </section>
+  <HomeAbout
+    v-bind="anchor('about')"
+    :index="1"
+    :paragraphs="content.about"
+    :stats="content.stats"
+  />
   <section v-bind="anchor('stack')" class="pf-section ln-container" aria-labelledby="stack-title">
     <SectionHeading
       :index="2"

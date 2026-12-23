@@ -11,6 +11,10 @@
   gap: 12px;
   max-width: 640px;
 }
+/* Titre et sur-titre rejoignent la colonne du parent et prennent son espacement. */
+.ln-heading--inline {
+  display: contents;
+}
 .ln-h1 {
   margin: 0;
   font-size: clamp(34px, 5vw, 56px);

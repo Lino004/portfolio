@@ -28,6 +28,7 @@ const fr = {
     ring: 'FULLSTACK · VUE.JS · .NET · DAKAR · ',
     years: 'ans d’expérience',
     codeComment: 'construisons quelque chose',
+    contactMe: 'Me contacter',
     sections: {
       about: 'Un développeur fullstack habitué aux produits qui tournent en production.',
       stack: 'Les outils que j’utilise au quotidien',
