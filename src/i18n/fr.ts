@@ -30,9 +30,11 @@ const fr = {
     codeComment: 'construisons quelque chose',
     contactMe: 'Me contacter',
     allProjects: 'Voir tous les projets',
+    current: 'En cours',
     intros: {
       projects:
         'Une sélection de produits livrés et maintenus en production. Chaque projet est détaillé\u00a0: problème, solution, stack.',
+      experience: '8 ans de missions, souvent en parallèle, sur des produits SaaS.',
     },
     sections: {
       about: 'Un développeur fullstack habitué aux produits qui tournent en production.',

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import SectionHeading from '@/components/base/SectionHeading.vue'
 import HomeAbout from '@/components/home/HomeAbout.vue'
+import HomeExperience from '@/components/home/HomeExperience.vue'
 import HomeHero from '@/components/home/HomeHero.vue'
 import HomeProjects from '@/components/home/HomeProjects.vue'
 import HomeStack from '@/components/home/HomeStack.vue'
@@ -40,18 +41,7 @@ const anchor = (section: SectionName) => ({
     :featured="content.featuredProject"
     :projects="content.projects"
   />
-  <section
-    v-bind="anchor('experience')"
-    class="pf-section ln-container"
-    aria-labelledby="experience-title"
-  >
-    <SectionHeading
-      :index="4"
-      :label="t.nav.experience"
-      :title="t.home.sections.experience"
-      title-id="experience-title"
-    />
-  </section>
+  <HomeExperience v-bind="anchor('experience')" :index="4" :experiences="content.experiences" />
   <section v-bind="anchor('cv')" class="pf-section ln-container" aria-labelledby="cv-title">
     <SectionHeading :index="5" :label="t.nav.cv" :title="t.home.sections.cv" title-id="cv-title" />
   </section>

@@ -32,9 +32,11 @@ const en: Messages = {
     codeComment: 'let’s build something',
     contactMe: 'Get in touch',
     allProjects: 'See all projects',
+    current: 'Current',
     intros: {
       projects:
         'A selection of products shipped and maintained in production, each detailed as problem, solution and stack.',
+      experience: '8 years of work, often in parallel, on SaaS products.',
     },
     sections: {
       about: 'A fullstack developer used to products that run in production.',
