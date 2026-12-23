@@ -10,11 +10,14 @@ import DecoSparkle from '@/components/deco/DecoSparkle.vue'
 import useContentApi from '@/composables/useContentApi'
 import useLang from '@/composables/useLang'
 import useMessages from '@/composables/useMessages'
+import useShareLink from '@/composables/useShareLink'
 import { cardOptions } from '@/queries/content'
+import { VCARD_PATHS } from '@/router/pages'
 
 const lang = useLang()
 const t = useMessages()
 const api = useContentApi()
+const shareLink = useShareLink()
 const { data, isError, refetch } = useQuery(computed(() => cardOptions(api, lang.value)))
 
 const flipped = ref(false)
@@ -41,6 +44,17 @@ const flipped = ref(false)
         <span aria-hidden="true">↻</span
         ><span>{{ flipped ? t.card.showFront : t.card.showBack }}</span>
       </BaseButton>
+      <BaseButton
+        class="ln-needs-js"
+        size="lg"
+        variant="outline"
+        glyph="↗"
+        @click="shareLink(t.card.copied)"
+        >{{ t.share }}</BaseButton
+      >
+      <BaseButton size="lg" variant="outline" glyph="↓" :href="VCARD_PATHS[lang]" download
+        >vCard (.vcf)</BaseButton
+      >
     </div>
   </div>
   <ContentError v-else-if="isError" @retry="refetch()" />

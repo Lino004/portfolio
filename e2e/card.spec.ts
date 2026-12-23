@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises'
 import { expect, test, type Page } from '@playwright/test'
 import { collectMismatches, hydrated } from './helpers.ts'
 
@@ -89,6 +90,25 @@ test('la carte ne s’incline pas si les animations sont réduites', async ({ pa
   await expect.poll(transform).toBe('rotateX(5.6deg) rotateY(6deg)')
 })
 
+for (const { url, file, title } of [
+  { url: '/carte', file: '/mouhayad-linoo.vcf', title: 'Développeur Fullstack Senior' },
+  { url: '/en/card', file: '/en/mouhayad-linoo.vcf', title: 'Senior Fullstack Developer' },
+]) {
+  test(`${url} propose sa vCard`, async ({ page, request }) => {
+    await page.goto(url)
+
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('link', { name: /vCard/ }).click(),
+    ])
+
+    expect(new URL(download.url()).pathname).toBe(file)
+    expect(download.suggestedFilename()).toBe('mouhayad-linoo.vcf')
+    expect(await readFile(await download.path(), 'utf-8')).toContain(`TITLE:${title}`)
+    expect((await request.get(file)).headers()['content-type']).toBe('text/vcard; charset=utf-8')
+  })
+}
+
 test.describe('sans JavaScript', () => {
   test.use({ javaScriptEnabled: false })
 
@@ -98,5 +118,6 @@ test.describe('sans JavaScript', () => {
     await expect(page.getByRole('main').getByRole('button')).toHaveCount(0)
     const [top, bottom] = await Promise.all([front(page).boundingBox(), back(page).boundingBox()])
     expect(bottom?.y).toBeGreaterThan((top?.y ?? 0) + (top?.height ?? 0))
+    await expect(page.getByRole('link', { name: /vCard/ })).toBeVisible()
   })
 })

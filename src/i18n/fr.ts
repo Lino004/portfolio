@@ -19,6 +19,7 @@ const fr = {
   },
   footer: { role: 'Développeur Fullstack · Dakar' },
   breadcrumb: 'Fil d’Ariane',
+  share: 'Partager',
   copyFailed: 'Copie impossible\u00a0: le lien est dans la barre d’adresse.',
   error: { text: 'Le contenu n’a pas pu être chargé.', retry: 'Réessayer' },
   home: {
@@ -74,7 +75,6 @@ const fr = {
       'Choisissez la version adaptée au poste, puis téléchargez-la en PDF (A4) ou partagez le lien.',
     profile: 'Profil du CV',
     profiles: { fullstack: 'Fullstack', frontend: 'Frontend', backend: 'Backend' },
-    share: 'Partager',
     copied: 'Lien du CV copié',
     sheet: {
       summary: 'Profil',
@@ -99,6 +99,7 @@ const fr = {
     mail: 'Envoyer un email à',
     scan: 'Scannez pour m’ajouter à vos contacts',
     qr: 'QR code contenant la fiche contact (vCard) de Mouhayad',
+    copied: 'Lien de la carte copié',
   },
   notFound: {
     title: 'Page introuvable',
