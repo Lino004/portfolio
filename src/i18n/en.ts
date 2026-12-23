@@ -63,6 +63,9 @@ const en: Messages = {
     title: 'Projects I’ve worked on',
     intro:
       'PWAs, multi-tenant SaaS, APIs and back offices: each project is presented with the problem, the shipped solution and the stack.',
+    filter: 'Filter projects',
+    all: 'All',
+    count: { one: 'project', other: 'projects' },
     contact: 'Let’s talk about your project',
   },
   cv: {

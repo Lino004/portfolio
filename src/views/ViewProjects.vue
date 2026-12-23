@@ -1,22 +1,34 @@
 <script setup lang="ts">
 import { useQuery } from '@tanstack/vue-query'
 import { computed } from 'vue'
+import { useRoute } from 'vue-router'
 import BaseButton from '@/components/base/BaseButton.vue'
 import BreadCrumb from '@/components/base/BreadCrumb.vue'
 import ContentError from '@/components/base/ContentError.vue'
 import DecoDisc from '@/components/deco/DecoDisc.vue'
 import DecoSparkle from '@/components/deco/DecoSparkle.vue'
 import ProjectCard from '@/components/project/ProjectCard.vue'
+import ProjectFilters from '@/components/project/ProjectFilters.vue'
 import useContentApi from '@/composables/useContentApi'
 import useLang from '@/composables/useLang'
 import useMessages from '@/composables/useMessages'
 import { projectsOptions } from '@/queries/content'
-import { toSection } from '@/router/pages'
+import { projectTag, toSection } from '@/router/pages'
 
+const route = useRoute()
 const lang = useLang()
 const t = useMessages()
 const api = useContentApi()
 const { data, isError, refetch } = useQuery(computed(() => projectsOptions(api, lang.value)))
+
+const tag = computed(() => projectTag(route.query))
+const projects = computed(() =>
+  (data.value?.projects ?? []).filter(({ tags }) => !tag.value || tags.includes(tag.value)),
+)
+const count = computed(() => {
+  const { one, other } = t.value.projects.count
+  return `${projects.value.length} ${projects.value.length > 1 ? other : one}`
+})
 </script>
 
 <template>
@@ -28,9 +40,11 @@ const { data, isError, refetch } = useQuery(computed(() => projectsOptions(api, 
       <h1 class="ln-h1">{{ t.projects.title }}</h1>
       <p class="ln-lead ln-lead--lg">{{ t.projects.intro }}</p>
     </div>
+    <ProjectFilters :current="tag" />
+    <p class="ln-sr" role="status">{{ count }}</p>
     <div class="pf-grid pf-grid--360">
       <ProjectCard
-        v-for="(project, i) in data.projects"
+        v-for="(project, i) in projects"
         :key="project.id"
         class="pf-project-in"
         :project="project"

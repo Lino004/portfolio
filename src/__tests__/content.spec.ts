@@ -4,7 +4,7 @@ import createHttpContentApi from '@/api/http'
 import createContentApi from '@/server/content'
 import { readContent } from '@/server/content-routes'
 import { frenchSpacing, monthPeriod, yearPeriod } from '@/server/format'
-import { CV_PROFILES, type ContentApi } from '@/types/content'
+import { CV_PROFILES, PROJECT_TAGS, type ContentApi } from '@/types/content'
 import type { Lang } from '@/types/i18n'
 
 const api = createContentApi({ now: () => new Date('2027-01-01T00:00:00Z') })
@@ -39,6 +39,12 @@ describe('contenu', () => {
       expect(JSON.stringify(shape(fr))).not.toMatch(/VIDE|ABSENT/)
     },
   )
+
+  it.each(PROJECT_TAGS)('a au moins un projet pour le filtre %s', async (tag) => {
+    const { projects } = await api.getProjects('fr')
+
+    expect(projects.some(({ tags }) => tags.includes(tag))).toBe(true)
+  })
 
   it('présente les cinq projets, et les mêmes sur l’accueil', async () => {
     const { projects } = await api.getProjects('fr')

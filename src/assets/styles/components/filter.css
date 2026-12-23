@@ -4,10 +4,11 @@
   gap: 8px;
 }
 .ln-filter {
+  display: inline-flex;
+  align-items: center;
   min-height: 40px;
   padding: 0 18px;
   border-radius: 999px;
-  cursor: pointer;
   font-size: 13px;
   font-weight: 500;
   transition: all 0.2s;
@@ -16,6 +17,7 @@
   color: var(--muted2);
 }
 .ln-filter:hover {
+  color: var(--muted2);
   border-color: var(--accent);
 }
 .ln-filter[aria-current] {
