@@ -8,6 +8,7 @@ import HomeProjects from '@/components/home/HomeProjects.vue'
 import HomeStack from '@/components/home/HomeStack.vue'
 import useLang from '@/composables/useLang'
 import useMessages from '@/composables/useMessages'
+import useSectionSpy from '@/composables/useSectionSpy'
 import { SECTION_IDS } from '@/router/pages'
 import type { HomeContent } from '@/types/content'
 import type { SectionName } from '@/types/router'
@@ -20,10 +21,12 @@ const { content } = defineProps<IProps>()
 
 const lang = useLang()
 const t = useMessages()
+useSectionSpy()
 
-/** Ancre du menu. */
+/** Ancre du menu et repère du menu actif. */
 const anchor = (section: SectionName) => ({
   id: SECTION_IDS[section][lang.value],
+  'data-section': section,
 })
 </script>
 

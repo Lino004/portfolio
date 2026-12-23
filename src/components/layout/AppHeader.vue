@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
+import { computed, inject, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import BaseIcon from '@/components/base/BaseIcon.vue'
 import WordMark from '@/components/base/WordMark.vue'
@@ -8,10 +8,12 @@ import ThemeToggle from '@/components/layout/ThemeToggle.vue'
 import useLang from '@/composables/useLang'
 import useMessages from '@/composables/useMessages'
 import { toPage, toSection } from '@/router/pages'
+import { ACTIVE_SECTION_KEY, type SectionName } from '@/types/router'
 
 const route = useRoute()
 const lang = useLang()
 const t = useMessages()
+const activeSection = inject(ACTIVE_SECTION_KEY)
 
 const menuOpen = ref(false)
 const header = useTemplateRef('header')
@@ -19,17 +21,25 @@ const menuButton = useTemplateRef('menuButton')
 
 const items = computed(() => {
   const { nav } = t.value
-  // RouterLink ignore le hash et marquerait toutes les ancres de l'accueil comme page courante.
-  const current = (page: 'projects' | 'cv') =>
-    route.meta.page === page ? ('page' as const) : undefined
+  // Fixé à la main : RouterLink ignore le hash et marquerait toutes les ancres de l'accueil.
+  const item = (section: SectionName, page?: 'projects' | 'cv') => ({
+    label: nav[section],
+    to: page ? toPage(page, lang.value) : toSection(section, lang.value),
+    current:
+      page && route.meta.page === page
+        ? ('page' as const)
+        : activeSection?.value === section
+          ? ('location' as const)
+          : undefined,
+  })
 
   return [
-    { label: nav.about, to: toSection('about', lang.value), current: undefined },
-    { label: nav.stack, to: toSection('stack', lang.value), current: undefined },
-    { label: nav.projects, to: toPage('projects', lang.value), current: current('projects') },
-    { label: nav.experience, to: toSection('experience', lang.value), current: undefined },
-    { label: nav.cv, to: toPage('cv', lang.value), current: current('cv') },
-    { label: nav.contact, to: toSection('contact', lang.value), current: undefined },
+    item('about'),
+    item('stack'),
+    item('projects', 'projects'),
+    item('experience'),
+    item('cv', 'cv'),
+    item('contact'),
   ]
 })
 

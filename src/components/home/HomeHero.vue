@@ -23,7 +23,7 @@ const t = useMessages()
 </script>
 
 <template>
-  <section class="pf-hero ln-container" aria-labelledby="hero-title">
+  <section class="pf-hero ln-container" data-section="" aria-labelledby="hero-title">
     <DecoSparkle twinkle style="left: clamp(4px, 2vw, 20px); top: 40px" />
     <DecoDisc float style="left: -40px; bottom: 30px" />
     <DecoSparkle size="10px" style="left: 46%; bottom: 60px; opacity: 0.7" />
