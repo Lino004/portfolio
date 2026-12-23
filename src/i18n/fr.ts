@@ -29,6 +29,11 @@ const fr = {
     years: 'ans d’expérience',
     codeComment: 'construisons quelque chose',
     contactMe: 'Me contacter',
+    allProjects: 'Voir tous les projets',
+    intros: {
+      projects:
+        'Une sélection de produits livrés et maintenus en production. Chaque projet est détaillé\u00a0: problème, solution, stack.',
+    },
     sections: {
       about: 'Un développeur fullstack habitué aux produits qui tournent en production.',
       stack: 'Les outils que j’utilise au quotidien',
@@ -37,6 +42,13 @@ const fr = {
       cv: 'Mon CV, adapté à votre poste',
       contact: 'Discutons de votre prochain poste en remote',
     },
+  },
+  project: {
+    featured: 'Projet phare',
+    inProduction: 'En production',
+    problem: 'Problème',
+    solution: 'Solution',
+    visit: 'Voir le site',
   },
   projects: {
     crumb: 'projets',

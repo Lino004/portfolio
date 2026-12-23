@@ -31,6 +31,11 @@ const en: Messages = {
     years: 'years of experience',
     codeComment: 'let’s build something',
     contactMe: 'Get in touch',
+    allProjects: 'See all projects',
+    intros: {
+      projects:
+        'A selection of products shipped and maintained in production, each detailed as problem, solution and stack.',
+    },
     sections: {
       about: 'A fullstack developer used to products that run in production.',
       stack: 'Tools I use every day',
@@ -39,6 +44,13 @@ const en: Messages = {
       cv: 'My resume, tailored to your role',
       contact: 'Let’s talk about your next remote role',
     },
+  },
+  project: {
+    featured: 'Featured project',
+    inProduction: 'In production',
+    problem: 'Problem',
+    solution: 'Solution',
+    visit: 'Visit site',
   },
   projects: {
     crumb: 'projects',

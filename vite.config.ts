@@ -7,6 +7,8 @@ export default defineConfig(({ isSsrBuild }) => ({
   plugins: [vue(), vueDevTools()],
   build: {
     cssCodeSplit: false,
+    // Pas d'image en data: ; la CSP n'autorisera que 'self'.
+    assetsInlineLimit: 0,
     manifest: !isSsrBuild,
   },
   resolve: {
