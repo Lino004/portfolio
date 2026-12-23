@@ -12,7 +12,7 @@ import useLang from '@/composables/useLang'
 import useMessages from '@/composables/useMessages'
 import useShareLink from '@/composables/useShareLink'
 import { cardOptions } from '@/queries/content'
-import { VCARD_PATHS } from '@/router/pages'
+import { CARD_IMAGE_PATHS, VCARD_PATHS } from '@/router/pages'
 
 const lang = useLang()
 const t = useMessages()
@@ -55,6 +55,9 @@ const flipped = ref(false)
       <BaseButton size="lg" variant="outline" glyph="↓" :href="VCARD_PATHS[lang]" download
         >vCard (.vcf)</BaseButton
       >
+      <BaseButton size="lg" variant="outline" glyph="↓" :href="CARD_IMAGE_PATHS[lang]" download>{{
+        t.card.image
+      }}</BaseButton>
     </div>
   </div>
   <ContentError v-else-if="isError" @retry="refetch()" />

@@ -25,6 +25,14 @@ export const VCARD_PATHS: Record<Lang, string> = {
   en: '/en/mouhayad-linoo.vcf',
 }
 
+/** Fichiers écrits par `scripts/generate-media.ts`, à garder égaux à ses noms. */
+export const CARD_IMAGE_PATHS: Record<Lang, string> = {
+  fr: '/media/carte-mouhayad-linoo.png',
+  en: '/media/card-mouhayad-linoo.png',
+}
+export const cvPdfPath = (profile: CvProfile, lang: Lang) =>
+  `/media/${lang === 'fr' ? 'cv' : 'resume'}-${profile}.pdf`
+
 /** Ancres des sections de l'accueil. */
 export const SECTION_IDS: Record<SectionName, Record<Lang, string>> = {
   about: { fr: 'a-propos', en: 'about' },
