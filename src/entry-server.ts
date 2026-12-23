@@ -1,16 +1,32 @@
+import { dehydrate } from '@tanstack/vue-query'
 import { createMemoryHistory } from 'vue-router'
 import { renderToNodeStream, type SSRContext } from 'vue/server-renderer'
 import createApp from '@/main'
+import loadRoute from '@/router/load'
+import type { ContentApi } from '@/types/content'
 
-export async function render(url: string) {
-  const { app, router } = createApp(createMemoryHistory())
+export async function render(url: string, api: ContentApi) {
+  const { app, router, queryClient } = createApp(createMemoryHistory(), api)
 
   await router.push(url)
   await router.isReady()
 
-  // Fixé avant d'ouvrir le flux : une fois le premier octet parti, le statut ne change plus.
-  const { status = 200, lang } = router.currentRoute.value.meta
+  // Données et statut fixés avant d'ouvrir le flux : une fois le premier octet parti, le statut ne change plus.
+  const route = router.currentRoute.value
+  await loadRoute(route, { queryClient, api })
+  const { status = 200, lang } = route.meta
   const ctx: SSRContext = {}
 
-  return { stream: renderToNodeStream(app, ctx), status, lang, ctx }
+  /** État à relire à l'hydratation ; à appeler une fois le flux terminé. */
+  const state = () => {
+    // Le JSON contient les 6 caractères \u003c, jamais « < » : impossible de fermer la balise.
+    const json = JSON.stringify(dehydrate(queryClient)).replace(/</g, '\\u003c')
+    queryClient.clear()
+    return `<script type="application/json" id="app-state">${json}</script>`
+  }
+
+  return { stream: renderToNodeStream(app, ctx), status, lang, state, ctx }
 }
+
+export { default as createContentApi } from '@/server/content'
+export { readContent } from '@/server/content-routes'

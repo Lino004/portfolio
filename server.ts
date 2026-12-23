@@ -7,17 +7,25 @@ import express from 'express'
 import type { ErrorRequestHandler } from 'express'
 import type { ViteDevServer } from 'vite'
 
+type ContentApi = Record<string, (...args: never[]) => Promise<unknown>>
 type ServerEntry = {
-  render: (url: string) => Promise<{
+  createContentApi: () => ContentApi
+  readContent: (api: ContentApi, path: string[]) => Promise<unknown>
+  render: (
+    url: string,
+    api: ContentApi,
+  ) => Promise<{
     stream: Readable
     status: number
     lang: string
+    state: () => string
     ctx: { modules?: Set<string> }
   }>
 }
 type SsrManifest = Record<string, string[]>
 type Runtime = {
   entry: ServerEntry
+  api: ContentApi
   manifest?: SsrManifest
   template: (url: string) => Promise<string>
 }
@@ -44,6 +52,7 @@ if (isProd) {
   ) as SsrManifest
   const serverEntry = pathToFileURL(resolve(root, 'dist/server/entry-server.js')).href
   const entry = (await import(serverEntry)) as ServerEntry
+  const api = entry.createContentApi()
 
   app.use(
     '/assets',
@@ -56,7 +65,7 @@ if (isProd) {
   app.get('/index.html', (_req, res) => res.redirect(301, '/'))
   app.use(express.static(clientDir, { index: false }))
 
-  getRuntime = async () => ({ entry, manifest, template: async () => template })
+  getRuntime = async () => ({ entry, api, manifest, template: async () => template })
 } else {
   const { createServer } = await import('vite')
   const devServer = await createServer({
@@ -67,11 +76,15 @@ if (isProd) {
   vite = devServer
   app.use(devServer.middlewares)
 
-  getRuntime = async () => ({
-    entry: (await devServer.ssrLoadModule('/src/entry-server.ts')) as ServerEntry,
-    template: async (url) =>
-      devServer.transformIndexHtml(url, await readFile(resolve(root, 'index.html'), 'utf-8')),
-  })
+  getRuntime = async () => {
+    const entry = (await devServer.ssrLoadModule('/src/entry-server.ts')) as ServerEntry
+    return {
+      entry,
+      api: entry.createContentApi(),
+      template: async (url) =>
+        devServer.transformIndexHtml(url, await readFile(resolve(root, 'index.html'), 'utf-8')),
+    }
+  }
 }
 
 function renderPreloadLinks(
@@ -96,15 +109,26 @@ app.get('/healthz', (_req, res) => {
   res.set('Cache-Control', 'no-store').type('text/plain').send('ok')
 })
 
+app.get('/api/content/*path', async (req, res, next) => {
+  const { entry, api } = await getRuntime()
+  const content = await entry.readContent(api, req.params.path)
+  if (content === undefined) return next()
+  res.set('Cache-Control', 'public, max-age=300').json(content)
+})
+
+app.use('/api', (_req, res) => {
+  res.status(404).set('Cache-Control', 'no-store').json({ error: 'Route inconnue' })
+})
+
 app.use(async (req, res, next) => {
   const url = req.originalUrl
 
   try {
-    const { entry, manifest, template: loadTemplate } = await getRuntime()
+    const { entry, api, manifest, template: loadTemplate } = await getRuntime()
     const template = await loadTemplate(url)
     const [head = '', tail = ''] = template.split('<!--app-html-->')
 
-    const { stream, status, lang, ctx } = await entry.render(url)
+    const { stream, status, lang, state, ctx } = await entry.render(url, api)
 
     res.status(status).set('Content-Type', 'text/html; charset=utf-8')
     res.write(head.replace('<html lang="fr">', `<html lang="${lang}">`))
@@ -117,7 +141,10 @@ app.use(async (req, res, next) => {
     })
     stream.on('end', () => {
       res.end(
-        tail.replace('<!--app-preload-->', renderPreloadLinks(ctx.modules, manifest, template)),
+        tail
+          // Fonction : dans une chaîne de remplacement, un « $& » du contenu serait interprété.
+          .replace('<!--app-state-->', () => state())
+          .replace('<!--app-preload-->', () => renderPreloadLinks(ctx.modules, manifest, template)),
       )
     })
     res.on('close', () => stream.destroy())
@@ -134,11 +161,18 @@ const httpStatus = (error: unknown): number =>
     ? error.status
     : 500
 
-const errorHandler: ErrorRequestHandler = (error, _req, res, next) => {
+const errorHandler: ErrorRequestHandler = (error, req, res, next) => {
   if (res.headersSent) return next(error)
 
   const status = httpStatus(error)
-  if (status >= 500) console.error('[ssr] erreur avant le rendu', error)
+  if (status >= 500) console.error(`[serveur] erreur sur ${req.originalUrl}`, error)
+  if (req.originalUrl.startsWith('/api/')) {
+    res
+      .status(status)
+      .set('Cache-Control', 'no-store')
+      .json({ error: status >= 500 ? 'Erreur interne' : 'Requête invalide' })
+    return
+  }
   res
     .status(status)
     .set({ 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' })

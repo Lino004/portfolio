@@ -23,6 +23,26 @@ export default defineConfigWithVueTs(
   vueTsConfigs.recommended,
 
   {
+    name: 'app/contenu-serveur',
+    files: ['src/**/*.{ts,vue}'],
+    ignores: ['src/content/**', 'src/server/**', 'src/entry-server.ts', 'src/**/__tests__/**'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              regex: '(^@|^\\.{1,2}(/.*)?)/(content|server)/',
+              message:
+                'Réservé au serveur : les deux langues partiraient dans le bundle. Passer par ContentApi.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+
+  {
     ...pluginPlaywright.configs['flat/recommended'],
     files: ['e2e/**/*.{test,spec}.{js,ts,jsx,tsx}'],
     rules: {
