@@ -1,5 +1,6 @@
 import 'vue-router'
 import type { QueryClient } from '@tanstack/vue-query'
+import type { RouteLocationNormalized } from 'vue-router'
 import type { ContentApi } from '@/types/content'
 import type { Lang } from '@/types/i18n'
 
@@ -12,7 +13,10 @@ export interface RouteLoaderContext {
 }
 
 /** Met en cache les données de la page avant son rendu. */
-export type RouteLoader = (context: RouteLoaderContext, lang: Lang) => Promise<unknown>
+export type RouteLoader = (
+  context: RouteLoaderContext,
+  route: RouteLocationNormalized,
+) => Promise<unknown>
 
 declare module 'vue-router' {
   interface RouteMeta {

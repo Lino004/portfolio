@@ -1,11 +1,15 @@
-import type { RouteLocationNamedRaw } from 'vue-router'
+import type { RouteLocationNamedRaw, RouteParamsGeneric } from 'vue-router'
+import { CV_PROFILES, type CvProfile } from '@/types/content'
 import type { Lang } from '@/types/i18n'
 import type { PageName, SectionName } from '@/types/router'
 
 export const PATHS: Record<PageName, Record<Lang, string>> = {
   home: { fr: '/', en: '/en' },
   projects: { fr: '/projets', en: '/en/projects' },
-  cv: { fr: '/cv', en: '/en/resume' },
+  cv: {
+    fr: '/cv/:profile(frontend|backend)?',
+    en: '/en/resume/:profile(frontend|backend)?',
+  },
   card: { fr: '/carte', en: '/en/card' },
   notFound: { fr: '/:pathMatch(.*)*', en: '/en/:pathMatch(.*)*' },
 }
@@ -25,6 +29,15 @@ export const routeName = (page: PageName, lang: Lang) => `${page}.${lang}`
 export const toPage = (page: Exclude<PageName, 'notFound'>, lang: Lang): RouteLocationNamedRaw => ({
   name: routeName(page, lang),
 })
+
+/** Le profil fullstack est servi par /cv : une seule URL par page. */
+export const toCv = (profile: CvProfile, lang: Lang): RouteLocationNamedRaw => ({
+  ...toPage('cv', lang),
+  params: profile === 'fullstack' ? {} : { profile },
+})
+
+export const cvProfile = ({ profile }: RouteParamsGeneric): CvProfile =>
+  CV_PROFILES.find((known) => known === profile) ?? 'fullstack'
 
 export const toSection = (section: SectionName, lang: Lang): RouteLocationNamedRaw => ({
   ...toPage('home', lang),

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useQuery } from '@tanstack/vue-query'
 import { computed } from 'vue'
+import { useRoute } from 'vue-router'
 import BreadCrumb from '@/components/base/BreadCrumb.vue'
 import ContentError from '@/components/base/ContentError.vue'
 import DecoSparkle from '@/components/deco/DecoSparkle.vue'
@@ -8,11 +9,15 @@ import useContentApi from '@/composables/useContentApi'
 import useLang from '@/composables/useLang'
 import useMessages from '@/composables/useMessages'
 import { cvOptions } from '@/queries/content'
+import { cvProfile } from '@/router/pages'
 
+const route = useRoute()
 const lang = useLang()
 const t = useMessages()
 const api = useContentApi()
-const { data, isError, refetch } = useQuery(computed(() => cvOptions(api, lang.value, 'fullstack')))
+const { data, isError, refetch } = useQuery(
+  computed(() => cvOptions(api, lang.value, cvProfile(route.params))),
+)
 </script>
 
 <template>
