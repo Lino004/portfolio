@@ -130,3 +130,9 @@ textarea {
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+/* Action impossible sans JavaScript : masquée plutôt qu'inerte. */
+@media (scripting: none) {
+  .ln-needs-js {
+    display: none !important;
+  }
+}

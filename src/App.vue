@@ -1,13 +1,16 @@
 <script setup lang="ts">
 import { provide, ref } from 'vue'
+import AppToast from '@/components/base/AppToast.vue'
 import AppFooter from '@/components/layout/AppFooter.vue'
 import AppHeader from '@/components/layout/AppHeader.vue'
 import useMessages from '@/composables/useMessages'
 import { ACTIVE_SECTION_KEY, type SectionName } from '@/types/router'
+import { TOAST_KEY, type Toast } from '@/types/ui'
 
 const t = useMessages()
 
 provide(ACTIVE_SECTION_KEY, ref<SectionName>())
+provide(TOAST_KEY, ref<Toast>())
 </script>
 
 <template>
@@ -19,5 +22,6 @@ provide(ACTIVE_SECTION_KEY, ref<SectionName>())
       <RouterView />
     </main>
     <AppFooter />
+    <AppToast />
   </div>
 </template>

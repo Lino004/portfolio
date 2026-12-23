@@ -21,6 +21,7 @@ const en: Messages = {
   },
   footer: { role: 'Fullstack Developer · Dakar' },
   breadcrumb: 'Breadcrumb',
+  copyFailed: 'Could not copy: the link is in the address bar.',
   error: { text: 'The content could not be loaded.', retry: 'Try again' },
   home: {
     iam: 'I’m',
@@ -74,6 +75,8 @@ const en: Messages = {
     intro: 'Pick the version that fits the role, then download it as a PDF (A4) or share the link.',
     profile: 'Resume profile',
     profiles: { fullstack: 'Fullstack', frontend: 'Frontend', backend: 'Backend' },
+    share: 'Share',
+    copied: 'Resume link copied',
     sheet: {
       summary: 'Profile',
       skills: 'Skills',

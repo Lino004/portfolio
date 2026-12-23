@@ -3,6 +3,7 @@ import { collectMismatches, hydrated } from './helpers.ts'
 
 const sheet = (page: Page) => page.getByRole('article', { name: /HOUNKANRIN/ })
 const profiles = (page: Page) => page.getByRole('navigation', { name: 'Profil du CV' })
+const toast = (page: Page) => page.getByRole('status')
 
 test('changer de profil met à jour l’adresse et la feuille, sans recharger ni remonter', async ({
   page,
@@ -43,11 +44,36 @@ test('/cv/fullstack redirige en 301, un profil inconnu répond 404', async ({ re
   }
 })
 
+test('partager copie l’adresse du profil affiché', async ({ page, context, baseURL }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await page.goto('/cv/frontend?ref=mail')
+  await hydrated(page)
+
+  await page.getByRole('button', { name: 'Partager' }).click()
+
+  await expect(toast(page)).toHaveText('Lien du CV copié')
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(`${baseURL}/cv/frontend`)
+  await expect(toast(page)).toBeEmpty()
+})
+
+test('une copie refusée se signale', async ({ page }) => {
+  await page.addInitScript(() => {
+    navigator.clipboard.writeText = () => Promise.reject(new Error('refusé'))
+  })
+  await page.goto('/en/resume')
+  await hydrated(page)
+
+  await page.getByRole('button', { name: 'Share' }).click()
+
+  await expect(toast(page)).toHaveText('Could not copy: the link is in the address bar.')
+})
+
 test.describe('sans JavaScript', () => {
   test.use({ javaScriptEnabled: false })
 
-  test('les profils sont des liens', async ({ page }) => {
+  test('les profils sont des liens, et le bouton de partage est masqué', async ({ page }) => {
     await page.goto('/cv')
+    await expect(page.getByRole('button', { name: 'Partager' })).toBeHidden()
 
     await profiles(page).getByRole('link', { name: 'Frontend' }).click()
 

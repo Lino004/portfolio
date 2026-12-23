@@ -1,3 +1,5 @@
+import type { InjectionKey, Ref } from 'vue'
+
 export type IconName =
   'sun' | 'moon' | 'menu' | 'close' | 'mail' | 'linkedin' | 'github' | 'gitlab' | 'globe'
 
@@ -20,3 +22,10 @@ export interface Brand {
   dot: string
   dark?: boolean
 }
+
+export interface Toast {
+  id: number
+  message: string
+}
+/** Message affiché en bas de l'écran, un seul à la fois. */
+export const TOAST_KEY: InjectionKey<Ref<Toast | undefined>> = Symbol('toast')

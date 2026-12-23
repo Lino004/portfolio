@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import BaseButton from '@/components/base/BaseButton.vue'
 import BreadCrumb from '@/components/base/BreadCrumb.vue'
 import ContentError from '@/components/base/ContentError.vue'
 import CvProfiles from '@/components/cv/CvProfiles.vue'
@@ -6,8 +7,10 @@ import CvSheet from '@/components/cv/CvSheet.vue'
 import DecoSparkle from '@/components/deco/DecoSparkle.vue'
 import useCv from '@/composables/useCv'
 import useMessages from '@/composables/useMessages'
+import useShareLink from '@/composables/useShareLink'
 
 const t = useMessages()
+const shareLink = useShareLink()
 const { data, isError, refetch } = useCv()
 </script>
 
@@ -21,6 +24,9 @@ const { data, isError, refetch } = useCv()
     </div>
     <div class="pf-cv-toolbar">
       <CvProfiles :current="data.profile" />
+      <BaseButton class="ln-needs-js" variant="outline" glyph="↗" @click="shareLink(t.cv.copied)">{{
+        t.cv.share
+      }}</BaseButton>
     </div>
     <CvSheet :key="data.profile" :cv="data" />
   </div>
