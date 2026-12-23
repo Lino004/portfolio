@@ -1,46 +1,93 @@
 // @vitest-environment node
 import { text } from 'node:stream/consumers'
 import { describe, expect, it } from 'vitest'
-import { render } from '@/entry-server'
+import { createContentApi, render } from '@/entry-server'
+import type { ContentApi } from '@/types/content'
+import type { Lang } from '@/types/i18n'
+
+const api = createContentApi()
+
+const renderPage = async (url: string, source: ContentApi = api) => {
+  const { stream, status, lang, state, ctx } = await render(url, source)
+  const html = await text(stream)
+  return { html, status, lang, state: state(), ctx }
+}
+
+/** Textes assez longs pour ne pas se trouver par hasard dans une classe ou un attribut. */
+const longTexts = (value: unknown): string[] => {
+  if (typeof value === 'string') return value.length >= 12 ? [value] : []
+  return typeof value === 'object' && value !== null ? Object.values(value).flatMap(longTexts) : []
+}
 
 describe('render', () => {
-  it('rend l’accueil en 200', async () => {
-    const { stream, status } = await render('/')
+  it('rend l’accueil en 200, avec son contenu', async () => {
+    const { html, status } = await renderPage('/')
 
     expect(status).toBe(200)
-    expect(await text(stream)).toContain('Je suis Mouhayad')
+    expect(html).toContain('Je suis Mouhayad, Développeur Fullstack Senior')
+    expect(html).toContain('Je conçois et fais évoluer des SaaS')
   })
 
-  it('rend une route inconnue en 404', async () => {
-    const { stream, status } = await render('/nimporte/ou')
+  it('rend une route inconnue en 404, pied de page compris', async () => {
+    const { html, status } = await renderPage('/nimporte/ou')
 
     expect(status).toBe(404)
-    expect(await text(stream)).toContain('Page introuvable')
+    expect(html).toContain('Page introuvable')
+    expect(html).toContain(`© ${new Date().getUTCFullYear()} Mouhayad`)
   })
 
-  it('rend la langue de l’URL, sans mélange', async () => {
-    const [fr, en] = await Promise.all([render('/projets'), render('/en/projects')])
-    const [frHtml, enHtml] = await Promise.all([text(fr.stream), text(en.stream)])
+  it.each<[Lang, string, string, (lang: Lang) => Promise<unknown>]>([
+    ['fr', '/', 'en', (lang) => api.getHome(lang)],
+    ['en', '/en', 'fr', (lang) => api.getHome(lang)],
+    ['fr', '/projets', 'en', (lang) => api.getProjects(lang)],
+    ['en', '/en/projects', 'fr', (lang) => api.getProjects(lang)],
+    ['fr', '/cv', 'en', (lang) => api.getCv(lang, 'fullstack')],
+    ['en', '/en/resume', 'fr', (lang) => api.getCv(lang, 'fullstack')],
+    ['fr', '/carte', 'en', (lang) => api.getCard(lang)],
+    ['en', '/en/card', 'fr', (lang) => api.getCard(lang)],
+  ])('en %s, %s ne contient aucun texte en %s', async (expected, url, _other, read) => {
+    const { html, state, lang } = await renderPage(url)
+    const own = new Set(longTexts(await read(expected)))
+    const foreign = longTexts(await read(expected === 'fr' ? 'en' : 'fr')).filter(
+      (item) => !own.has(item),
+    )
 
-    expect([fr.lang, en.lang]).toEqual(['fr', 'en'])
-    expect(frHtml).toContain('Aller au contenu')
-    expect(frHtml).not.toContain('Skip to content')
-    expect(enHtml).toContain('Skip to content')
-    expect(enHtml).not.toContain('Aller au contenu')
+    expect(lang).toBe(expected)
+    expect(foreign).not.toHaveLength(0)
+    expect(foreign.filter((item) => (html + state).includes(item))).toEqual([])
+    expect(html).toContain(expected === 'fr' ? 'Aller au contenu' : 'Skip to content')
+    expect(html).not.toContain(expected === 'fr' ? 'Skip to content' : 'Aller au contenu')
   })
 
   it('isole deux rendus simultanés', async () => {
-    const [home, notFound] = await Promise.all([render('/'), render('/nimporte')])
-    const [homeHtml, notFoundHtml] = await Promise.all([text(home.stream), text(notFound.stream)])
+    const [home, notFound] = await Promise.all([renderPage('/'), renderPage('/nimporte')])
 
     expect([home.status, notFound.status]).toEqual([200, 404])
-    expect(homeHtml).not.toContain('Page introuvable')
-    expect(notFoundHtml).toContain('Page introuvable')
+    expect(home.html).not.toContain('Page introuvable')
+    expect(notFound.html).toContain('Page introuvable')
+    expect(notFound.state).not.toContain('Je conçois')
+  })
+
+  it('transmet un état qui ne peut pas fermer sa balise', async () => {
+    const hostile = '</script><script>alert(1)</script>'
+    const { state } = await renderPage('/', {
+      ...api,
+      getHome: async (lang) => ({ ...(await api.getHome(lang)), pitch: hostile }),
+    })
+
+    expect(state.match(/<\/script>/g)).toHaveLength(1)
+    const json = state.replace(/^<script[^>]*>|<\/script>$/g, '')
+    expect(longTexts(JSON.parse(json))).toContain(hostile)
+  })
+
+  it('échoue avant d’ouvrir le flux si le contenu est indisponible', async () => {
+    const failing = { ...api, getHome: () => Promise.reject(new Error('indisponible')) }
+
+    await expect(render('/', failing)).rejects.toThrow('indisponible')
   })
 
   it('collecte les modules rendus pour les preloads', async () => {
-    const { stream, ctx } = await render('/')
-    await text(stream)
+    const { ctx } = await renderPage('/')
 
     expect([...(ctx.modules ?? [])]).toContainEqual(expect.stringContaining('ViewHome.vue'))
   })

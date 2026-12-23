@@ -21,8 +21,9 @@ const en: Messages = {
   },
   footer: { role: 'Fullstack Developer · Dakar' },
   breadcrumb: 'Breadcrumb',
+  error: { text: 'The content could not be loaded.', retry: 'Try again' },
   home: {
-    title: 'I’m Mouhayad, Senior Fullstack Developer',
+    iam: 'I’m',
     seeProjects: 'See my projects',
     seeCv: 'See my resume',
     sections: {

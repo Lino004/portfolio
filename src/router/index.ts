@@ -4,9 +4,10 @@ import {
   type RouteRecordRaw,
   type RouterHistory,
 } from 'vue-router'
+import { cardOptions, cvOptions, homeOptions, projectsOptions } from '@/queries/content'
 import { PATHS, routeName } from '@/router/pages'
 import { LANGS } from '@/types/i18n'
-import type { PageName } from '@/types/router'
+import type { PageName, RouteLoader } from '@/types/router'
 
 /** Hauteur de l'en-tête collant, à garder égale au scroll-margin-top de la CSS. */
 const HEADER_OFFSET = 84
@@ -19,13 +20,26 @@ const VIEWS: Record<PageName, () => Promise<RouteComponent>> = {
   notFound: () => import('@/views/ViewNotFound.vue'),
 }
 
+const LOADERS: Partial<Record<PageName, RouteLoader>> = {
+  home: ({ queryClient, api }, lang) => queryClient.ensureQueryData(homeOptions(api, lang)),
+  projects: ({ queryClient, api }, lang) => queryClient.ensureQueryData(projectsOptions(api, lang)),
+  cv: ({ queryClient, api }, lang) =>
+    queryClient.ensureQueryData(cvOptions(api, lang, 'fullstack')),
+  card: ({ queryClient, api }, lang) => queryClient.ensureQueryData(cardOptions(api, lang)),
+}
+
 const createRoutes = (): RouteRecordRaw[] =>
   (Object.keys(VIEWS) as PageName[]).flatMap((page) =>
     LANGS.map((lang) => ({
       path: PATHS[page][lang],
       name: routeName(page, lang),
       component: VIEWS[page],
-      meta: { lang, page, ...(page === 'notFound' && { status: 404 }) },
+      meta: {
+        lang,
+        page,
+        loader: LOADERS[page],
+        status: page === 'notFound' ? 404 : undefined,
+      },
     })),
   )
 

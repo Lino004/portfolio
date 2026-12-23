@@ -1,0 +1,3 @@
+allowBuilds:
+  # postinstall inutile : le paquet publié cible déjà Vue 3.
+  vue-demi: false

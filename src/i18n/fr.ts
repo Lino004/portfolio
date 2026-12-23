@@ -19,8 +19,9 @@ const fr = {
   },
   footer: { role: 'Développeur Fullstack · Dakar' },
   breadcrumb: 'Fil d’Ariane',
+  error: { text: 'Le contenu n’a pas pu être chargé.', retry: 'Réessayer' },
   home: {
-    title: 'Je suis Mouhayad, Développeur Fullstack Senior',
+    iam: 'Je suis',
     seeProjects: 'Voir mes projets',
     seeCv: 'Voir mon CV',
     sections: {
