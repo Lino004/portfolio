@@ -1,5 +1,5 @@
-import type { RouteLocationNamedRaw, RouteParamsGeneric } from 'vue-router'
-import { CV_PROFILES, type CvProfile } from '@/types/content'
+import type { LocationQuery, RouteLocationNamedRaw, RouteParamsGeneric } from 'vue-router'
+import { CV_PROFILES, PROJECT_TAGS, type CvProfile, type ProjectTag } from '@/types/content'
 import type { Lang } from '@/types/i18n'
 import type { PageName, SectionName } from '@/types/router'
 
@@ -38,6 +38,16 @@ export const toCv = (profile: CvProfile, lang: Lang): RouteLocationNamedRaw => (
 
 export const cvProfile = ({ profile }: RouteParamsGeneric): CvProfile =>
   CV_PROFILES.find((known) => known === profile) ?? 'fullstack'
+
+/** Sans catégorie : tous les projets. */
+export const toProjects = (tag: ProjectTag | undefined, lang: Lang): RouteLocationNamedRaw => ({
+  ...toPage('projects', lang),
+  query: tag ? { tag: tag.toLowerCase() } : {},
+})
+
+/** Une valeur inconnue équivaut à aucun filtre. */
+export const projectTag = ({ tag }: LocationQuery): ProjectTag | undefined =>
+  PROJECT_TAGS.find((known) => known.toLowerCase() === tag)
 
 export const toSection = (section: SectionName, lang: Lang): RouteLocationNamedRaw => ({
   ...toPage('home', lang),

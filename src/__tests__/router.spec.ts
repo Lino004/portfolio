@@ -2,7 +2,8 @@
 import { createMemoryHistory } from 'vue-router'
 import { describe, expect, it } from 'vitest'
 import createAppRouter from '@/router'
-import { cvProfile, toCv } from '@/router/pages'
+import { cvProfile, projectTag, toCv, toProjects } from '@/router/pages'
+import { PROJECT_TAGS } from '@/types/content'
 
 const router = createAppRouter(createMemoryHistory())
 
@@ -43,4 +44,24 @@ describe('CV par profil', () => {
     expect(routes.map(({ path }) => path)).toEqual([fr, en])
     expect(routes.map(({ params }) => cvProfile(params))).toEqual([profile, profile])
   })
+})
+
+describe('filtres de projets', () => {
+  it.each(PROJECT_TAGS)('%s : une adresse, qui redonne la catégorie', (tag) => {
+    const { path, query } = router.resolve(toProjects(tag, 'fr'))
+
+    expect(path).toBe('/projets')
+    expect(projectTag(query)).toBe(tag)
+  })
+
+  it('« Tous » n’ajoute aucun paramètre', () => {
+    expect(router.resolve(toProjects(undefined, 'en')).fullPath).toBe('/en/projects')
+  })
+
+  it.each(['/projets', '/projets?tag=', '/projets?tag=inconnu', '/projets?tag=pwa&tag=saas'])(
+    '%s : aucun filtre',
+    (url) => {
+      expect(projectTag(router.resolve(url).query)).toBeUndefined()
+    },
+  )
 })

@@ -4,7 +4,9 @@ import type { Lang } from '@/types/i18n'
 export const CV_PROFILES = ['fullstack', 'frontend', 'backend'] as const
 export type CvProfile = (typeof CV_PROFILES)[number]
 
-export type ProjectTag = 'Fullstack' | 'Frontend' | 'Backend' | 'PWA' | 'SaaS'
+/** Dans l'ordre des filtres de la page Projets. */
+export const PROJECT_TAGS = ['Fullstack', 'Frontend', 'Backend', 'PWA', 'SaaS'] as const
+export type ProjectTag = (typeof PROJECT_TAGS)[number]
 
 export type LinkId = 'linkedin' | 'github' | 'gitlab'
 export interface ProfileLink {

@@ -57,7 +57,9 @@ const createAppRouter = (history: RouterHistory) => {
       if (to.hash) {
         return { el: to.hash, top: HEADER_OFFSET, behavior: samePage ? 'auto' : 'instant' }
       }
-      if (samePage && to.meta.lang !== from.meta.lang) return false
+      // Langue, filtre ou profil : la page reste où elle est.
+      const sameUrl = to.path === from.path && to.query.tag === from.query.tag
+      if (samePage && !sameUrl) return false
       return { top: 0, behavior: 'instant' }
     },
   })

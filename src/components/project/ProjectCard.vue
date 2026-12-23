@@ -11,9 +11,11 @@ interface IProps {
   project: Project
   /** Mise en avant : pleine largeur, badges et adresse du site. */
   featured?: boolean
+  /** Page Projets : catégories affichées, titre juste sous celui de la page. */
+  detailed?: boolean
 }
 
-const { project, featured = false } = defineProps<IProps>()
+const { project, featured = false, detailed = false } = defineProps<IProps>()
 
 const t = useMessages()
 
@@ -27,12 +29,18 @@ const iconStyle = computed(() =>
 </script>
 
 <template>
-  <article class="ln-project" :class="{ 'ln-project--featured': featured }">
-    <ProjectMedia :id="project.id" :name="project.name" />
+  <article
+    class="ln-project"
+    :class="{ 'ln-project--featured': featured, 'ln-project--detailed': detailed }"
+  >
+    <ProjectMedia :id="project.id" :name="project.name" :wide="detailed" />
     <div class="ln-project__body">
       <div v-if="featured" class="pf-row" style="gap: 8px">
         <BaseChip variant="accent">{{ t.project.featured }}</BaseChip>
         <BaseChip variant="success">{{ t.project.inProduction }}</BaseChip>
+      </div>
+      <div v-if="detailed" class="pf-row" style="gap: 6px">
+        <BaseChip v-for="tag in project.tags" :key="tag" variant="tag">{{ tag }}</BaseChip>
       </div>
       <div class="ln-project__head">
         <img
@@ -46,7 +54,9 @@ const iconStyle = computed(() =>
           loading="lazy"
           decoding="async"
         />
-        <h3 class="ln-project__title">{{ project.title }}</h3>
+        <component :is="detailed ? 'h2' : 'h3'" class="ln-project__title">{{
+          project.title
+        }}</component>
       </div>
       <dl class="ln-ps">
         <div>
