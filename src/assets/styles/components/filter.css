@@ -1,0 +1,25 @@
+.ln-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ln-filter {
+  min-height: 40px;
+  padding: 0 18px;
+  border-radius: 999px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  transition: all 0.2s;
+  border: 1.5px solid rgba(var(--fg-rgb), 0.25);
+  background: transparent;
+  color: var(--muted2);
+}
+.ln-filter:hover {
+  border-color: var(--accent);
+}
+.ln-filter[aria-current] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}

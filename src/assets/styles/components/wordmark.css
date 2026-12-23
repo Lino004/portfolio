@@ -1,0 +1,23 @@
+.ln-wordmark {
+  display: inline-flex;
+  align-items: baseline;
+  font-weight: 800;
+  font-size: 26px;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--ink-strong);
+}
+.ln-wordmark:hover {
+  color: var(--ink-strong);
+}
+.ln-wordmark__dot {
+  color: var(--accent-text);
+}
+.ln-wordmark--sm {
+  font-size: 20px;
+}
+.ln-wordmark--hero {
+  font-size: clamp(64px, 11vw, 124px);
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+}

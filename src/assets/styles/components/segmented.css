@@ -1,0 +1,33 @@
+.ln-segmented {
+  display: flex;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--chip);
+  border: 1px solid var(--wash);
+}
+.ln-segmented__opt {
+  border: 0;
+  cursor: pointer;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: transparent;
+  color: var(--muted2);
+  transition:
+    background 0.25s,
+    color 0.25s;
+}
+.ln-segmented__opt[aria-current] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.ln-segmented--lg {
+  padding: 4px;
+  border: 0;
+}
+.ln-segmented--lg .ln-segmented__opt {
+  min-height: 38px;
+  padding: 0 16px;
+  font-size: 13px;
+}

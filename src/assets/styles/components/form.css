@@ -1,0 +1,52 @@
+.pf-form-hint {
+  margin: -4px 0 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--faint);
+}
+.ln-form {
+  background: var(--card);
+  border-radius: 28px;
+  padding: clamp(22px, 4vw, 36px);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  border: 1px solid var(--line);
+}
+.ln-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--muted2);
+}
+.ln-input {
+  min-height: 48px;
+  padding: 0 16px;
+  border-radius: 14px;
+  border: 1px solid var(--line-strong);
+  background: var(--input);
+  color: var(--ink-strong);
+  font-size: 15px;
+}
+.ln-input:focus-visible {
+  outline-color: var(--accent);
+  outline-offset: 1px;
+}
+textarea.ln-input {
+  padding: 14px 16px;
+  resize: vertical;
+  min-height: 120px;
+}
+.ln-notice {
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--signal-wash);
+  color: var(--green);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.ln-notice--info {
+  background: var(--accent-wash);
+  color: var(--ink);
+}

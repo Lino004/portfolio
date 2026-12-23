@@ -1,0 +1,15 @@
+.ln-footer {
+  position: relative;
+  border-top: 1px solid var(--wash);
+  background: var(--footer);
+}
+.ln-footer__bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  padding-block: 28px;
+  font-size: 13px;
+  color: var(--faint);
+}

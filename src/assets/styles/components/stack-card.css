@@ -1,0 +1,35 @@
+.ln-stack-card {
+  background: var(--card);
+  color: var(--ink);
+  border-radius: 24px;
+  padding: 28px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  box-shadow: var(--shadow-stack);
+  transition:
+    transform 0.3s,
+    box-shadow 0.3s;
+}
+.ln-stack-card:hover {
+  transform: translateY(-6px) rotate(-0.6deg);
+  box-shadow: var(--shadow-stack-hover);
+}
+.ln-stack-card__glyph {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--glyph, var(--accent));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 15px;
+  color: var(--navy);
+}
+.ln-stack-card__title {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 600;
+}

@@ -1,0 +1,35 @@
+.ln-theme-toggle {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--line-strong);
+  background: var(--chip);
+  color: var(--accent-text);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  transition: transform 0.35s var(--ease-out);
+}
+.ln-theme-toggle:hover {
+  transform: rotate(25deg) scale(1.06);
+}
+/* Icône et libellé choisis en CSS : le serveur ne connaît pas le thème du visiteur. */
+.ln-theme-toggle__to-light {
+  display: var(--in-dark);
+}
+.ln-theme-toggle__to-dark {
+  display: var(--in-light);
+}
+@media (scripting: none) {
+  .ln-theme-toggle {
+    display: none;
+  }
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}

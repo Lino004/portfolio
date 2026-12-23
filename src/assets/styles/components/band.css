@@ -1,0 +1,17 @@
+.ln-band {
+  position: relative;
+  overflow: hidden;
+  background: var(--accent);
+  color: var(--navy);
+  --focus: var(--navy);
+  --fg-rgb: 16, 20, 58;
+}
+.ln-band .ln-eyebrow {
+  color: var(--on-accent-soft);
+}
+.ln-band .ln-lead {
+  color: var(--on-accent-body);
+}
+.ln-band--rounded {
+  border-radius: 32px;
+}
