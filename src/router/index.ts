@@ -5,7 +5,7 @@ import {
   type RouterHistory,
 } from 'vue-router'
 import { cardOptions, cvOptions, homeOptions, projectsOptions } from '@/queries/content'
-import { cvProfile, PATHS, routeName } from '@/router/pages'
+import { cvProfile, PATHS, routeName, toCv } from '@/router/pages'
 import { LANGS } from '@/types/i18n'
 import type { PageName, RouteLoader } from '@/types/router'
 
@@ -16,17 +16,21 @@ const VIEWS: Record<PageName, () => Promise<RouteComponent>> = {
   home: () => import('@/views/ViewHome.vue'),
   projects: () => import('@/views/ViewProjects.vue'),
   cv: () => import('@/views/ViewCv.vue'),
+  cvPrint: () => import('@/views/ViewCvPrint.vue'),
   card: () => import('@/views/ViewCard.vue'),
   notFound: () => import('@/views/ViewNotFound.vue'),
 }
+
+const loadCv: RouteLoader = ({ queryClient, api }, { meta, params }) =>
+  queryClient.ensureQueryData(cvOptions(api, meta.lang, cvProfile(params)))
 
 const LOADERS: Partial<Record<PageName, RouteLoader>> = {
   home: ({ queryClient, api }, { meta }) =>
     queryClient.ensureQueryData(homeOptions(api, meta.lang)),
   projects: ({ queryClient, api }, { meta }) =>
     queryClient.ensureQueryData(projectsOptions(api, meta.lang)),
-  cv: ({ queryClient, api }, { meta, params }) =>
-    queryClient.ensureQueryData(cvOptions(api, meta.lang, cvProfile(params))),
+  cv: loadCv,
+  cvPrint: loadCv,
   card: ({ queryClient, api }, { meta }) =>
     queryClient.ensureQueryData(cardOptions(api, meta.lang)),
 }
@@ -42,14 +46,22 @@ const createRoutes = (): RouteRecordRaw[] =>
         page,
         loader: LOADERS[page],
         status: page === 'notFound' ? 404 : undefined,
+        print: page === 'cvPrint',
       },
     })),
   )
 
+/** Une seule URL pour le profil fullstack ; le serveur répond 301. */
+const createRedirects = (): RouteRecordRaw[] =>
+  LANGS.map((lang) => ({
+    path: PATHS.cv[lang].replace(/:profile.*/, 'fullstack'),
+    redirect: toCv('fullstack', lang),
+  }))
+
 const createAppRouter = (history: RouterHistory) => {
   return createRouter({
     history,
-    routes: createRoutes(),
+    routes: [...createRoutes(), ...createRedirects()],
     scrollBehavior: (to, from, savedPosition) => {
       const samePage = to.meta.page === from.meta.page
       if (savedPosition) return { ...savedPosition, behavior: 'instant' }

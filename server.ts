@@ -14,13 +14,17 @@ type ServerEntry = {
   render: (
     url: string,
     api: ContentApi,
-  ) => Promise<{
-    stream: Readable
-    status: number
-    lang: string
-    state: () => string
-    ctx: { modules?: Set<string> }
-  }>
+  ) => Promise<
+    | { redirect: string }
+    | {
+        stream: Readable
+        status: number
+        lang: string
+        noindex: boolean
+        state: () => string
+        ctx: { modules?: Set<string> }
+      }
+  >
 }
 type SsrManifest = Record<string, string[]>
 type Runtime = {
@@ -128,9 +132,12 @@ app.use(async (req, res, next) => {
     const template = await loadTemplate(url)
     const [head = '', tail = ''] = template.split('<!--app-html-->')
 
-    const { stream, status, lang, state, ctx } = await entry.render(url, api)
+    const page = await entry.render(url, api)
+    if ('redirect' in page) return res.redirect(301, page.redirect)
+    const { stream, status, lang, noindex, state, ctx } = page
 
     res.status(status).set('Content-Type', 'text/html; charset=utf-8')
+    if (noindex) res.set('X-Robots-Tag', 'noindex')
     res.write(head.replace('<html lang="fr">', `<html lang="${lang}">`))
     res.flush()
 

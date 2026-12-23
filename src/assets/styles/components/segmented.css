@@ -27,7 +27,9 @@
   border: 0;
 }
 .ln-segmented--lg .ln-segmented__opt {
+  display: flex;
+  align-items: center;
   min-height: 38px;
-  padding: 0 16px;
+  padding: 0 clamp(10px, 4vw, 16px);
   font-size: 13px;
 }

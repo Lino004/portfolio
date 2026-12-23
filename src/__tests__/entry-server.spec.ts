@@ -8,9 +8,11 @@ import type { Lang } from '@/types/i18n'
 const api = createContentApi()
 
 const renderPage = async (url: string, source: ContentApi = api) => {
-  const { stream, status, lang, state, ctx } = await render(url, source)
+  const page = await render(url, source)
+  if ('redirect' in page) throw new Error(`redirection inattendue vers ${page.redirect}`)
+  const { stream, status, lang, noindex, state, ctx } = page
   const html = await text(stream)
-  return { html, status, lang, state: state(), ctx }
+  return { html, status, lang, noindex, state: state(), ctx }
 }
 
 /** Textes assez longs pour ne pas se trouver par hasard dans une classe ou un attribut. */
@@ -57,6 +59,19 @@ describe('render', () => {
     expect(foreign.filter((item) => (html + state).includes(item))).toEqual([])
     expect(html).toContain(expected === 'fr' ? 'Aller au contenu' : 'Skip to content')
     expect(html).not.toContain(expected === 'fr' ? 'Skip to content' : 'Aller au contenu')
+  })
+
+  it.each([
+    ['/cv/fullstack', '/cv'],
+    ['/en/resume/fullstack?ref=mail', '/en/resume?ref=mail'],
+  ])('%s redirige vers %s, sans ouvrir de flux', async (url, redirect) => {
+    await expect(render(url, api)).resolves.toEqual({ redirect })
+  })
+
+  it('n’exclut des moteurs de recherche que la page à imprimer', async () => {
+    const [cv, print] = await Promise.all([renderPage('/cv'), renderPage('/cv/fullstack/print')])
+
+    expect([cv.noindex, print.noindex]).toEqual([false, true])
   })
 
   it('isole deux rendus simultanés', async () => {

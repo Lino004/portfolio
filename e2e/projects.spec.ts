@@ -21,7 +21,7 @@ test('un filtre met à jour l’adresse et la liste, sans recharger ni remonter'
   await expect(page).toHaveURL('/projets?tag=backend')
   await expect(titles(page)).toHaveText([/^Africa MoMo/, /^Affixe/])
   await expect(current(page)).toHaveText('Backend')
-  await expect(page.getByRole('status')).toHaveText('2 projets')
+  await expect(page.getByRole('main').getByRole('status')).toHaveText('2 projets')
   expect(await page.evaluate(() => scrollY)).toBe(120)
   expect(requests).toEqual([])
 

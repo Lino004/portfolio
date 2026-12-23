@@ -5,7 +5,7 @@ import type { RouteLocationNormalized } from 'vue-router'
 import type { ContentApi } from '@/types/content'
 import type { Lang } from '@/types/i18n'
 
-export type PageName = 'home' | 'projects' | 'cv' | 'card' | 'notFound'
+export type PageName = 'home' | 'projects' | 'cv' | 'cvPrint' | 'card' | 'notFound'
 export type SectionName = 'about' | 'stack' | 'projects' | 'experience' | 'cv' | 'contact'
 
 export interface RouteLoaderContext {
@@ -28,6 +28,8 @@ declare module 'vue-router' {
     lang: Lang
     page: PageName
     status?: number
+    /** Page à imprimer : sans en-tête ni pied de page, et hors des moteurs de recherche. */
+    print?: boolean
     loader?: RouteLoader
   }
 }

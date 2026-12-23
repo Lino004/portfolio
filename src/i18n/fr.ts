@@ -19,6 +19,7 @@ const fr = {
   },
   footer: { role: 'Développeur Fullstack · Dakar' },
   breadcrumb: 'Fil d’Ariane',
+  copyFailed: 'Copie impossible\u00a0: le lien est dans la barre d’adresse.',
   error: { text: 'Le contenu n’a pas pu être chargé.', retry: 'Réessayer' },
   home: {
     iam: 'Je suis',
@@ -71,6 +72,19 @@ const fr = {
     title: 'Mon CV',
     intro:
       'Choisissez la version adaptée au poste, puis téléchargez-la en PDF (A4) ou partagez le lien.',
+    profile: 'Profil du CV',
+    profiles: { fullstack: 'Fullstack', frontend: 'Frontend', backend: 'Backend' },
+    share: 'Partager',
+    copied: 'Lien du CV copié',
+    sheet: {
+      summary: 'Profil',
+      skills: 'Compétences',
+      experience: 'Expérience professionnelle',
+      project: 'Projet personnel en production',
+      education: 'Formation',
+      languages: 'Langues',
+      interests: 'Centres d’intérêt',
+    },
   },
   card: {
     crumb: 'carte',
