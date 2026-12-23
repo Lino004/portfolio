@@ -102,6 +102,40 @@ const en: Messages = {
     qr: 'QR code containing Mouhayad’s contact card (vCard)',
     copied: 'Card link copied',
   },
+  contact: {
+    intro: 'Hiring for a permanent or fixed-term role? Write to me, I reply within 24h.',
+    links: 'Find me online',
+    copyEmail: 'Copy email',
+    copied: 'Address copied:',
+    address: 'My address:',
+    writeTo: 'Write to me at',
+    card: 'Flip it, scan the QR code or download my vCard.',
+    form: {
+      name: 'Name',
+      email: 'Email',
+      message: 'Message',
+      send: 'Send',
+      sending: 'Sending…',
+      privacy:
+        'Your message is emailed to me through the Resend service. This site keeps no copy, and your address is only used to reply to you.',
+      sent: 'Thanks! Your message has been sent.',
+      failed: 'Your message was not sent. Your text is still here: try again, or write to me at',
+      limited:
+        'Too many messages sent within an hour. Your text is still here: try again later, or write to me at',
+      tooLong: 'Text too long. Maximum number of characters:',
+      errors: {
+        name: {
+          required: 'Enter your name.',
+          invalid: 'This name contains a forbidden character.',
+        },
+        email: {
+          required: 'Enter your email address.',
+          invalid: 'This address is not valid. Example: name@example.com',
+        },
+        message: { required: 'Write your message.', invalid: 'This message cannot be read.' },
+      },
+    },
+  },
   notFound: {
     title: 'Page not found',
     text: 'This address doesn’t match any page on the site.',

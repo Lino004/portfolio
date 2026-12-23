@@ -37,7 +37,7 @@ export default defineConfig({
 
   webServer: {
     command: isCI ? 'pnpm start' : 'pnpm dev',
-    env: { PORT: String(port) },
+    env: { PORT: String(port), MAIL_TRANSPORT: 'console' },
     url: baseURL,
     reuseExistingServer: !isCI,
   },

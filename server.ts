@@ -8,7 +8,12 @@ import type { ErrorRequestHandler } from 'express'
 import type { ViteDevServer } from 'vite'
 
 type ContentApi = Record<string, (...args: never[]) => Promise<unknown>>
+type Contact = (
+  body: unknown,
+  ip: string,
+) => Promise<{ status: number; fields?: Record<string, string> }>
 type ServerEntry = {
+  createContact: (env: NodeJS.ProcessEnv) => Contact
   createContentApi: () => ContentApi
   readVCard: (api: ContentApi, lang: 'fr' | 'en') => Promise<string>
   readContent: (api: ContentApi, path: string[]) => Promise<unknown>
@@ -31,6 +36,7 @@ type SsrManifest = Record<string, string[]>
 type Runtime = {
   entry: ServerEntry
   api: ContentApi
+  contact: Contact
   manifest?: SsrManifest
   template: (url: string) => Promise<string>
 }
@@ -39,10 +45,14 @@ const isProd = process.argv.includes('--prod')
 const port = Number(process.env.PORT ?? 5173)
 const root = import.meta.dirname
 const shutdownTimeout = 10_000
+// En production, l'envoi simulé se demande explicitement : sinon les messages se perdraient sans bruit.
+const env = { MAIL_TRANSPORT: isProd ? 'resend' : 'console', ...process.env }
 
 const app = express()
 
 app.disable('x-powered-by')
+// Caddy, sur le même hôte ou le réseau Docker. Sans cela, tous les visiteurs partageraient son IP.
+app.set('trust proxy', ['loopback', 'uniquelocal'])
 app.use(compression())
 
 let vite: ViteDevServer | undefined
@@ -58,6 +68,7 @@ if (isProd) {
   const serverEntry = pathToFileURL(resolve(root, 'dist/server/entry-server.js')).href
   const entry = (await import(serverEntry)) as ServerEntry
   const api = entry.createContentApi()
+  const contact = entry.createContact(env)
 
   app.use(
     '/assets',
@@ -70,7 +81,7 @@ if (isProd) {
   app.get('/index.html', (_req, res) => res.redirect(301, '/'))
   app.use(express.static(clientDir, { index: false }))
 
-  getRuntime = async () => ({ entry, api, manifest, template: async () => template })
+  getRuntime = async () => ({ entry, api, contact, manifest, template: async () => template })
 } else {
   const { createServer } = await import('vite')
   const devServer = await createServer({
@@ -80,12 +91,15 @@ if (isProd) {
   })
   vite = devServer
   app.use(devServer.middlewares)
+  // Gardé d'une requête à l'autre pour son compteur : redémarrer après l'avoir modifié.
+  let contact: Contact | undefined
 
   getRuntime = async () => {
     const entry = (await devServer.ssrLoadModule('/src/entry-server.ts')) as ServerEntry
     return {
       entry,
       api: entry.createContentApi(),
+      contact: (contact ??= entry.createContact(env)),
       template: async (url) =>
         devServer.transformIndexHtml(url, await readFile(resolve(root, 'index.html'), 'utf-8')),
     }
@@ -128,6 +142,14 @@ app.get('/api/content/*path', async (req, res, next) => {
   const content = await entry.readContent(api, req.params.path)
   if (content === undefined) return next()
   res.set('Cache-Control', 'public, max-age=300').json(content)
+})
+
+app.post('/api/contact', express.json({ limit: '10kb' }), async (req, res) => {
+  const { contact } = await getRuntime()
+  const { status, fields } = await contact(req.body, req.ip ?? '')
+  res.status(status).set('Cache-Control', 'no-store')
+  if (fields) res.json({ error: 'Champs invalides', fields })
+  else res.end()
 })
 
 app.use('/api', (_req, res) => {

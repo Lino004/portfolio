@@ -31,7 +31,7 @@ const THEMES: Record<string, Record<string, string>> = {
   clair: { ...dark, ...light },
 }
 
-const TEXTS = ['--ink', '--muted', '--muted2', '--faint', '--accent-text', '--green']
+const TEXTS = ['--ink', '--muted', '--muted2', '--faint', '--accent-text', '--green', '--error']
 const BACKGROUNDS = ['--bg', '--grad-top', '--grad-mid', '--card', '--footer']
 
 describe('tokens', () => {
