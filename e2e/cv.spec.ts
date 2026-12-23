@@ -82,7 +82,7 @@ test.describe('sans JavaScript', () => {
   })
 })
 
-test('la page à imprimer est seule, sur une colonne et hors des moteurs de recherche', async ({
+test('la page à imprimer montre la feuille seule, hors des moteurs de recherche', async ({
   page,
 }) => {
   const mismatches = collectMismatches(page)
@@ -94,13 +94,13 @@ test('la page à imprimer est seule, sur une colonne et hors des moteurs de rech
   await expect(page.getByRole('contentinfo')).toHaveCount(0)
   await expect(page.getByRole('heading', { level: 1 })).toContainText('HOUNKANRIN')
   await expect(page.getByRole('heading', { level: 2 })).toHaveText([
-    'Profile',
-    'Skills',
-    'Professional experience',
-    'Personal project in production',
-    'Education',
-    'Languages',
-    'Interests',
+    /Skills$/,
+    /Education$/,
+    /Languages$/,
+    /Interests$/,
+    /Profile$/,
+    /Professional experience$/,
+    /Personal project in production$/,
   ])
   expect(mismatches).toEqual([])
 })

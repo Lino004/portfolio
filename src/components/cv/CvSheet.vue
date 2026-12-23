@@ -13,14 +13,21 @@ import { displayUrl } from '@/utils/url'
 
 interface IProps {
   cv: CvContent
+  /** Seule dans la page, à imprimer : le nom devient le titre principal et la page 2 a son en-tête. */
+  standalone?: boolean
 }
 
-const { cv } = defineProps<IProps>()
+const { cv, standalone = false } = defineProps<IProps>()
 
 const router = useRouter()
 const lang = useLang()
 const t = useMessages()
 
+const headings = computed(() =>
+  standalone
+    ? { name: 'h1', section: 'h2', item: 'h3' }
+    : { name: 'h2', section: 'h3', item: 'h4' },
+)
 const address = computed(
   () => displayUrl(cv.identity.website) + router.resolve(toCv(cv.profile, lang.value)).path,
 )
@@ -35,7 +42,9 @@ const address = computed(
       <DecoSparkle size="9px" color="var(--accent)" style="right: 62px; top: 56px" />
       <div class="ln-sheet__id">
         <span class="ln-sheet__mark" aria-hidden="true">Lin<span>·oo·</span></span>
-        <h2 id="cv-name" class="ln-sheet__name">{{ cv.identity.fullName }}</h2>
+        <component :is="headings.name" id="cv-name" class="ln-sheet__name">{{
+          cv.identity.fullName
+        }}</component>
         <p class="ln-sheet__title">{{ cv.title }}</p>
         <CvContacts class="ln-sheet__contacts" :identity="cv.identity" />
       </div>
@@ -43,24 +52,24 @@ const address = computed(
     <div class="ln-sheet__grid">
       <div class="ln-sheet__aside">
         <section class="ln-sheet__sec" style="gap: 14px">
-          <CvHeading number="01">{{ t.cv.sheet.skills }}</CvHeading>
+          <CvHeading :tag="headings.section" number="01">{{ t.cv.sheet.skills }}</CvHeading>
           <div v-for="{ name, items } in cv.skills" :key="name" class="ln-sheet__group">
-            <h4 class="ln-sheet__label">{{ name }}</h4>
+            <component :is="headings.item" class="ln-sheet__label">{{ name }}</component>
             <ul class="ln-sheet__skills">
               <li v-for="item in items" :key="item">{{ item }}</li>
             </ul>
           </div>
         </section>
         <section class="ln-sheet__sec">
-          <CvHeading number="04">{{ t.cv.sheet.education }}</CvHeading>
+          <CvHeading :tag="headings.section" number="04">{{ t.cv.sheet.education }}</CvHeading>
           <div v-for="{ title, school, period } in cv.education" :key="title" class="ln-sheet__edu">
-            <h4>{{ title }}</h4>
+            <component :is="headings.item" class="ln-sheet__item">{{ title }}</component>
             <span>{{ school }}</span>
             <span class="ln-sheet__date">{{ period }}</span>
           </div>
         </section>
         <section class="ln-sheet__sec" style="gap: 10px">
-          <CvHeading number="05">{{ t.cv.sheet.languages }}</CvHeading>
+          <CvHeading :tag="headings.section" number="05">{{ t.cv.sheet.languages }}</CvHeading>
           <ul class="ln-sheet__langs">
             <li v-for="{ name, level } in cv.languages" :key="name">
               <b>{{ name }}</b
@@ -69,21 +78,23 @@ const address = computed(
           </ul>
         </section>
         <section class="ln-sheet__sec" style="gap: 10px">
-          <CvHeading number="06">{{ t.cv.sheet.interests }}</CvHeading>
+          <CvHeading :tag="headings.section" number="06">{{ t.cv.sheet.interests }}</CvHeading>
           <p class="ln-sheet__small">{{ cv.interests }}</p>
         </section>
       </div>
       <div class="ln-sheet__main">
         <section class="ln-sheet__sec" style="gap: 10px">
-          <CvHeading number="00" main>{{ t.cv.sheet.summary }}</CvHeading>
+          <CvHeading :tag="headings.section" number="00" main>{{ t.cv.sheet.summary }}</CvHeading>
           <p class="ln-sheet__p">{{ cv.summary }}</p>
         </section>
         <section class="ln-sheet__sec" style="gap: 14px">
-          <CvHeading number="02" main>{{ t.cv.sheet.experience }}</CvHeading>
+          <CvHeading :tag="headings.section" number="02" main>{{
+            t.cv.sheet.experience
+          }}</CvHeading>
           <ol class="ln-sheet__exp">
             <li v-for="job in cv.experiences" :key="job.id" class="ln-sheet__job">
               <div class="ln-sheet__jobtop">
-                <h4>{{ job.role }}</h4>
+                <component :is="headings.item" class="ln-sheet__item">{{ job.role }}</component>
                 <span class="ln-sheet__date">{{ job.period }}</span>
               </div>
               <p class="ln-sheet__company">
@@ -96,7 +107,7 @@ const address = computed(
           </ol>
         </section>
         <section class="ln-sheet__sec" style="gap: 10px">
-          <CvHeading number="03" main>{{ t.cv.sheet.project }}</CvHeading>
+          <CvHeading :tag="headings.section" number="03" main>{{ t.cv.sheet.project }}</CvHeading>
           <div class="ln-sheet__project">
             <DecoDisc
               size="70px"
@@ -104,7 +115,9 @@ const address = computed(
               style="right: -18px; top: -18px"
             />
             <div class="ln-sheet__jobtop">
-              <h4>{{ cv.project.name }}</h4>
+              <component :is="headings.item" class="ln-sheet__item">{{
+                cv.project.name
+              }}</component>
               <a :href="cv.project.url" target="_blank" rel="noopener"
                 >{{ displayUrl(cv.project.url) }} <span aria-hidden="true">↗</span></a
               >
@@ -115,6 +128,10 @@ const address = computed(
           </div>
         </section>
       </div>
+    </div>
+    <div v-if="standalone" class="ln-sheet__running" aria-hidden="true">
+      <span>{{ cv.identity.fullName }}</span
+      ><span>{{ cv.title }}</span>
     </div>
     <footer class="ln-sheet__foot">
       <span>{{ address }}</span
