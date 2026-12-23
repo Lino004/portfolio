@@ -33,12 +33,29 @@
   outline-color: var(--accent);
   outline-offset: 1px;
 }
+.ln-input[aria-invalid='true'] {
+  border-color: var(--error);
+}
+.ln-field__error {
+  margin: 0;
+  line-height: 1.5;
+  color: var(--error);
+}
 textarea.ln-input {
   padding: 14px 16px;
   resize: vertical;
   min-height: 120px;
 }
+.ln-form [aria-disabled='true'] {
+  opacity: 0.6;
+  cursor: progress;
+}
+/* Vide, la zone d'état reste dans la page pour être annoncée, sans prendre de place. */
+.ln-form__status:empty {
+  margin-top: -16px;
+}
 .ln-notice {
+  margin: 0;
   padding: 14px 16px;
   border-radius: 14px;
   background: var(--signal-wash);
@@ -49,4 +66,12 @@ textarea.ln-input {
 .ln-notice--info {
   background: var(--accent-wash);
   color: var(--ink);
+}
+.ln-notice--error {
+  background: var(--error-wash);
+  color: var(--ink);
+}
+.ln-notice a {
+  font-weight: 600;
+  text-decoration: underline;
 }

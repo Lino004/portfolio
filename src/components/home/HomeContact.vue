@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import BaseIcon from '@/components/base/BaseIcon.vue'
 import SectionHeading from '@/components/base/SectionHeading.vue'
+import ContactForm from '@/components/contact/ContactForm.vue'
 import CardTeaser from '@/components/home/CardTeaser.vue'
 import useCopy from '@/composables/useCopy'
 import useMessages from '@/composables/useMessages'
@@ -62,6 +63,7 @@ const copyEmail = () =>
       </ul>
       <CardTeaser :email="identity.email" style="margin-top: 8px" />
     </div>
+    <ContactForm class="ln-needs-js" :email="identity.email" />
     <p class="ln-notice ln-notice--info ln-no-js">
       {{ t.contact.writeTo }} <a :href="`mailto:${identity.email}`">{{ identity.email }}</a>
     </p>

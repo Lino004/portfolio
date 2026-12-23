@@ -109,6 +109,32 @@ const fr = {
     address: 'Mon adresse\u00a0:',
     writeTo: 'Écrivez-moi à',
     card: 'Retournez-la, scannez le QR code ou téléchargez ma vCard.',
+    form: {
+      name: 'Nom',
+      email: 'Email',
+      message: 'Message',
+      send: 'Envoyer',
+      sending: 'Envoi en cours…',
+      privacy:
+        'Votre message m’est envoyé par email, avec le service Resend. Le site n’en garde aucune copie, et votre adresse ne sert qu’à vous répondre.',
+      sent: 'Merci\u00a0! Votre message a bien été envoyé.',
+      failed:
+        'Le message n’est pas parti. Votre texte est conservé\u00a0: réessayez, ou écrivez-moi à',
+      limited:
+        'Trop de messages envoyés en une heure. Votre texte est conservé\u00a0: réessayez plus tard, ou écrivez-moi à',
+      tooLong: 'Texte trop long. Nombre maximal de caractères\u00a0:',
+      errors: {
+        name: {
+          required: 'Indiquez votre nom.',
+          invalid: 'Ce nom contient un caractère interdit.',
+        },
+        email: {
+          required: 'Indiquez votre adresse email.',
+          invalid: 'Cette adresse est incorrecte. Exemple\u00a0: nom@exemple.com',
+        },
+        message: { required: 'Écrivez votre message.', invalid: 'Ce message est illisible.' },
+      },
+    },
   },
   notFound: {
     title: 'Page introuvable',

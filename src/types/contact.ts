@@ -12,3 +12,7 @@ export const HONEYPOT = 'website'
 
 export type ContactFieldError = 'required' | 'invalid' | 'tooLong'
 export type ContactErrors = Partial<Record<ContactField, ContactFieldError>>
+
+export type ContactResult =
+  { status: 'sent' | 'limited' | 'failed' } | { status: 'invalid'; errors: ContactErrors }
+export type ContactStatus = 'idle' | 'sending' | 'sent' | 'limited' | 'failed'
