@@ -1,0 +1,60 @@
+const fr = {
+  header: {
+    home: 'Lin·oo· - accueil mhyad.com',
+    skip: 'Aller au contenu',
+    mainNav: 'Navigation principale',
+    mobileNav: 'Navigation mobile',
+    menu: 'Menu',
+    language: 'Langue',
+    toLight: 'Passer en mode clair',
+    toDark: 'Passer en mode sombre',
+  },
+  nav: {
+    about: 'À propos',
+    stack: 'Stack',
+    projects: 'Projets',
+    experience: 'Parcours',
+    cv: 'CV',
+    contact: 'Contact',
+  },
+  footer: { role: 'Développeur Fullstack · Dakar' },
+  breadcrumb: 'Fil d’Ariane',
+  home: {
+    title: 'Je suis Mouhayad, Développeur Fullstack Senior',
+    seeProjects: 'Voir mes projets',
+    seeCv: 'Voir mon CV',
+    sections: {
+      about: 'Un développeur fullstack habitué aux produits qui tournent en production.',
+      stack: 'Les outils que j’utilise au quotidien',
+      projects: 'Les projets sur lesquels j’ai travaillé',
+      experience: 'Parcours',
+      cv: 'Mon CV, adapté à votre poste',
+      contact: 'Discutons de votre prochain poste en remote',
+    },
+  },
+  projects: {
+    crumb: 'projets',
+    title: 'Les projets sur lesquels j’ai travaillé',
+    intro:
+      'PWA, SaaS multi-tenant, API et back-offices\u00a0: chaque projet est présenté avec le problème à résoudre, la solution livrée et la stack utilisée.',
+  },
+  cv: {
+    crumb: 'cv',
+    title: 'Mon CV',
+    intro:
+      'Choisissez la version adaptée au poste, puis téléchargez-la en PDF (A4) ou partagez le lien.',
+  },
+  card: {
+    crumb: 'carte',
+    title: 'Ma carte de visite',
+    intro:
+      'Toutes mes coordonnées en un coup d’œil. Cliquez sur une icône pour ouvrir le lien, retournez la carte pour scanner le QR code.',
+  },
+  notFound: {
+    title: 'Page introuvable',
+    text: 'Cette adresse ne correspond à aucune page du site.',
+    back: 'Retour à l’accueil',
+  },
+}
+
+export default fr

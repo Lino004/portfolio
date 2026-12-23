@@ -18,6 +18,17 @@ describe('render', () => {
     expect(await text(stream)).toContain('Page introuvable')
   })
 
+  it('rend la langue de l’URL, sans mélange', async () => {
+    const [fr, en] = await Promise.all([render('/projets'), render('/en/projects')])
+    const [frHtml, enHtml] = await Promise.all([text(fr.stream), text(en.stream)])
+
+    expect([fr.lang, en.lang]).toEqual(['fr', 'en'])
+    expect(frHtml).toContain('Aller au contenu')
+    expect(frHtml).not.toContain('Skip to content')
+    expect(enHtml).toContain('Skip to content')
+    expect(enHtml).not.toContain('Aller au contenu')
+  })
+
   it('isole deux rendus simultanés', async () => {
     const [home, notFound] = await Promise.all([render('/'), render('/nimporte')])
     const [homeHtml, notFoundHtml] = await Promise.all([text(home.stream), text(notFound.stream)])

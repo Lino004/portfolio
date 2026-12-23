@@ -1,0 +1,103 @@
+.pf-split {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr));
+  gap: clamp(32px, 5vw, 64px);
+  align-items: center;
+}
+.pf-split--380 {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+  align-items: start;
+}
+.pf-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 18px;
+}
+.pf-grid--240 {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+}
+.pf-grid--380 {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+  gap: 24px;
+  align-items: start;
+}
+.pf-grid--360 {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr));
+  gap: 24px;
+  align-items: start;
+}
+@media (min-width: 820px) {
+  .pf-grid--offset > :nth-child(2) {
+    margin-top: 40px;
+  }
+}
+.pf-head-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 20px;
+}
+.pf-p {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.8;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+.pf-stats-wrap {
+  position: relative;
+}
+.pf-dash {
+  position: absolute;
+  pointer-events: none;
+}
+.pf-dash--a {
+  right: -20px;
+  bottom: -34px;
+  width: 2px;
+  height: 60px;
+  background: repeating-linear-gradient(
+    180deg,
+    rgba(var(--fg-rgb), 0.4) 0 3px,
+    transparent 3px 6px
+  );
+  transform: rotate(20deg);
+}
+.pf-dash--b {
+  left: 46%;
+  top: -30px;
+  width: 12px;
+  height: 56px;
+  background: repeating-linear-gradient(
+    180deg,
+    rgba(var(--fg-rgb), 0.5) 0 2px,
+    transparent 2px 5px
+  );
+  transform: skewX(-14deg);
+}
+.pf-cvband {
+  padding: clamp(28px, 5vw, 56px);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+  gap: clamp(28px, 5vw, 56px);
+  align-items: center;
+}
+.pf-cvband__copy {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  align-items: flex-start;
+}
+.pf-empty {
+  grid-column: 1/-1;
+  margin: 0;
+  padding: 28px;
+  border-radius: 22px;
+  border: 1.5px dashed var(--outline);
+  color: var(--muted);
+  text-align: center;
+}

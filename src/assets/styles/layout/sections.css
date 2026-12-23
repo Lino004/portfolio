@@ -1,0 +1,52 @@
+html {
+  scroll-behavior: smooth;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+main {
+  display: block;
+  position: relative;
+}
+[id] {
+  scroll-margin-top: 84px;
+}
+.pf-section {
+  position: relative;
+  padding-block: clamp(56px, 8vw, 96px);
+}
+.pf-section--cv {
+  padding-block: clamp(40px, 6vw, 72px);
+}
+.pf-col {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+.pf-col--18 {
+  gap: 18px;
+}
+.pf-col--36 {
+  gap: 36px;
+}
+.pf-col--40 {
+  gap: 40px;
+}
+.pf-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.pf-row--10 {
+  gap: 10px;
+}
+.pf-self-start {
+  align-self: flex-start;
+}
+.pf-self-center {
+  align-self: center;
+}

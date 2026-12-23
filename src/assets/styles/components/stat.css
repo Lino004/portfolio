@@ -1,0 +1,56 @@
+.ln-stats {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.ln-stat {
+  background: var(--card2);
+  border-radius: 28px;
+  padding: clamp(20px, 3vw, 30px) clamp(16px, 2.4vw, 24px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border: 1px solid var(--line);
+  transition:
+    transform 0.3s,
+    background 0.3s;
+}
+.ln-stat:nth-child(4n + 1) {
+  border-bottom-right-radius: 6px;
+}
+.ln-stat:nth-child(4n + 2) {
+  border-bottom-left-radius: 6px;
+}
+.ln-stat:nth-child(4n + 3) {
+  border-top-right-radius: 6px;
+}
+.ln-stat:nth-child(4n + 4) {
+  border-top-left-radius: 6px;
+}
+.ln-stat:last-child:nth-child(odd) {
+  grid-column: 1/-1;
+  border-radius: 28px;
+}
+.ln-stat:hover {
+  transform: translateY(-4px);
+  background: var(--card2h);
+}
+.ln-stat__value {
+  font-size: clamp(28px, 4vw, 42px);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--accent-text);
+}
+.ln-stat__label {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted2);
+}
+@media (min-width: 1000px) {
+  .ln-stats--stagger .ln-stat:nth-child(even) {
+    margin-top: 28px;
+  }
+}

@@ -1,0 +1,58 @@
+.ln-chip-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ln-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  line-height: 1.3;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--wash);
+  color: var(--ink-soft);
+}
+.ln-chip--sm {
+  font-size: 12px;
+  padding: 5px 11px;
+}
+.ln-chip--tag {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 10px;
+  background: var(--accent-tag);
+  color: var(--accent-text);
+}
+.ln-chip--accent {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 12px;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.ln-chip--success {
+  font-size: 12px;
+  padding: 5px 12px;
+  background: transparent;
+  border: 1px solid var(--signal-edge);
+  color: var(--green);
+}
+.ln-chip--on-accent {
+  font-weight: 500;
+  white-space: nowrap;
+  background: var(--navy-wash);
+  border: 1px solid var(--navy-edge);
+  color: var(--navy);
+}
+.ln-chip__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  flex-shrink: 0;
+}

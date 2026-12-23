@@ -1,0 +1,12 @@
+.ln-page {
+  min-height: 100vh;
+  background: var(--page-grad);
+  /* clip et non hidden : hidden créerait un conteneur de défilement et l’en-tête ne serait plus collant. */
+  overflow-x: clip;
+  position: relative;
+}
+.ln-container {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding-inline: clamp(18px, 4vw, 40px);
+}

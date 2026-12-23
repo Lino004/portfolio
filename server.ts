@@ -11,6 +11,7 @@ type ServerEntry = {
   render: (url: string) => Promise<{
     stream: Readable
     status: number
+    lang: string
     ctx: { modules?: Set<string> }
   }>
 }
@@ -103,10 +104,10 @@ app.use(async (req, res, next) => {
     const template = await loadTemplate(url)
     const [head = '', tail = ''] = template.split('<!--app-html-->')
 
-    const { stream, status, ctx } = await entry.render(url)
+    const { stream, status, lang, ctx } = await entry.render(url)
 
     res.status(status).set('Content-Type', 'text/html; charset=utf-8')
-    res.write(head)
+    res.write(head.replace('<html lang="fr">', `<html lang="${lang}">`))
     res.flush()
 
     stream.on('error', (error) => {

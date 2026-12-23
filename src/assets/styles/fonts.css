@@ -1,0 +1,32 @@
+/* Sous-ensemble latin, polices variables (licences OFL dans src/assets/fonts/). */
+@font-face {
+  font-family: 'Work Sans';
+  src: url('../fonts/work-sans-latin.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('../fonts/jetbrains-mono-latin.woff2') format('woff2');
+  font-weight: 100 800;
+  font-display: swap;
+}
+/* Arial ramenée aux dimensions de Work Sans : pas de décalage au remplacement. */
+@font-face {
+  font-family: 'Work Sans Fallback';
+  src: local('Arial');
+  font-weight: 100 500;
+  size-adjust: 110.68%;
+  ascent-override: 84.02%;
+  descent-override: 21.95%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Work Sans Fallback';
+  src: local('Arial Bold');
+  font-weight: 600 900;
+  size-adjust: 103.77%;
+  ascent-override: 89.63%;
+  descent-override: 23.42%;
+  line-gap-override: 0%;
+}
