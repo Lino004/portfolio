@@ -1,0 +1,61 @@
+import type { Messages } from '@/types/i18n'
+
+const en: Messages = {
+  header: {
+    home: 'Lin·oo· - mhyad.com home',
+    skip: 'Skip to content',
+    mainNav: 'Main navigation',
+    mobileNav: 'Mobile navigation',
+    menu: 'Menu',
+    language: 'Language',
+    toLight: 'Switch to light mode',
+    toDark: 'Switch to dark mode',
+  },
+  nav: {
+    about: 'About',
+    stack: 'Stack',
+    projects: 'Projects',
+    experience: 'Experience',
+    cv: 'CV',
+    contact: 'Contact',
+  },
+  footer: { role: 'Fullstack Developer · Dakar' },
+  breadcrumb: 'Breadcrumb',
+  home: {
+    title: 'I’m Mouhayad, Senior Fullstack Developer',
+    seeProjects: 'See my projects',
+    seeCv: 'See my resume',
+    sections: {
+      about: 'A fullstack developer used to products that run in production.',
+      stack: 'Tools I use every day',
+      projects: 'Projects I’ve worked on',
+      experience: 'Experience',
+      cv: 'My resume, tailored to your role',
+      contact: 'Let’s talk about your next remote role',
+    },
+  },
+  projects: {
+    crumb: 'projects',
+    title: 'Projects I’ve worked on',
+    intro:
+      'PWAs, multi-tenant SaaS, APIs and back offices: each project is presented with the problem, the shipped solution and the stack.',
+  },
+  cv: {
+    crumb: 'resume',
+    title: 'My resume',
+    intro: 'Pick the version that fits the role, then download it as a PDF (A4) or share the link.',
+  },
+  card: {
+    crumb: 'card',
+    title: 'My business card',
+    intro:
+      'All my contact details at a glance. Click an icon to open the link, flip the card to scan the QR code.',
+  },
+  notFound: {
+    title: 'Page not found',
+    text: 'This address doesn’t match any page on the site.',
+    back: 'Back to home',
+  },
+}
+
+export default en
