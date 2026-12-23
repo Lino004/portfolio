@@ -101,6 +101,15 @@ const fr = {
     qr: 'QR code contenant la fiche contact (vCard) de Mouhayad',
     copied: 'Lien de la carte copié',
   },
+  contact: {
+    intro: 'Un CDI ou un CDD\u00a0? Écrivez-moi, je réponds sous 24\u00a0h.',
+    links: 'Me retrouver en ligne',
+    copyEmail: 'Copier l’email',
+    copied: 'Adresse copiée\u00a0:',
+    address: 'Mon adresse\u00a0:',
+    writeTo: 'Écrivez-moi à',
+    card: 'Retournez-la, scannez le QR code ou téléchargez ma vCard.',
+  },
   notFound: {
     title: 'Page introuvable',
     text: 'Cette adresse ne correspond à aucune page du site.',

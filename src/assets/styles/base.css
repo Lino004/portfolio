@@ -136,3 +136,12 @@ textarea {
     display: none !important;
   }
 }
+/* L'inverse : remplace une action qui demande JavaScript. */
+.ln-no-js {
+  display: none;
+}
+@media (scripting: none) {
+  .ln-no-js {
+    display: block;
+  }
+}

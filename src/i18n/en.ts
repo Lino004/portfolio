@@ -102,6 +102,15 @@ const en: Messages = {
     qr: 'QR code containing Mouhayad’s contact card (vCard)',
     copied: 'Card link copied',
   },
+  contact: {
+    intro: 'Hiring for a permanent or fixed-term role? Write to me, I reply within 24h.',
+    links: 'Find me online',
+    copyEmail: 'Copy email',
+    copied: 'Address copied:',
+    address: 'My address:',
+    writeTo: 'Write to me at',
+    card: 'Flip it, scan the QR code or download my vCard.',
+  },
   notFound: {
     title: 'Page not found',
     text: 'This address doesn’t match any page on the site.',
