@@ -10,9 +10,9 @@ const api = createContentApi()
 const renderPage = async (url: string, source: ContentApi = api) => {
   const page = await render(url, source)
   if ('redirect' in page) throw new Error(`redirection inattendue vers ${page.redirect}`)
-  const { stream, status, lang, state, ctx } = page
+  const { stream, status, lang, noindex, state, ctx } = page
   const html = await text(stream)
-  return { html, status, lang, state: state(), ctx }
+  return { html, status, lang, noindex, state: state(), ctx }
 }
 
 /** Textes assez longs pour ne pas se trouver par hasard dans une classe ou un attribut. */
@@ -66,6 +66,12 @@ describe('render', () => {
     ['/en/resume/fullstack?ref=mail', '/en/resume?ref=mail'],
   ])('%s redirige vers %s, sans ouvrir de flux', async (url, redirect) => {
     await expect(render(url, api)).resolves.toEqual({ redirect })
+  })
+
+  it('n’exclut des moteurs de recherche que la page à imprimer', async () => {
+    const [cv, print] = await Promise.all([renderPage('/cv'), renderPage('/cv/fullstack/print')])
+
+    expect([cv.noindex, print.noindex]).toEqual([false, true])
   })
 
   it('isole deux rendus simultanés', async () => {

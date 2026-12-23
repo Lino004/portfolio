@@ -1,0 +1,95 @@
+/* Gabarit des PDF de CV : une colonne, sans décor, couleurs du papier dans les deux thèmes. */
+@page {
+  size: A4;
+  margin: 14mm 16mm;
+}
+.cv-print {
+  min-height: 100vh;
+  padding: 14mm max(16mm, (100vw - 178mm) / 2);
+  background: var(--paper);
+  color: var(--paper-ink-soft);
+  font-size: 9.5pt;
+  line-height: 1.5;
+  --focus: var(--paper-gold);
+}
+.cv-print :is(h1, h2, h3, p, ul, dl, dd) {
+  margin: 0;
+}
+.cv-print :is(h1, h2, h3, dt) {
+  color: var(--paper-ink-strong);
+}
+.cv-print h1 {
+  font-size: 20pt;
+  line-height: 1.15;
+}
+.cv-print h2 {
+  margin: 5mm 0 2mm;
+  padding-bottom: 1mm;
+  border-bottom: 1.5pt solid var(--accent);
+  font-size: 12pt;
+  line-height: 1.3;
+  break-after: avoid;
+}
+.cv-print h3 {
+  font-size: 10pt;
+  line-height: 1.4;
+}
+.cv-print a {
+  color: inherit;
+}
+.cv-print article {
+  break-inside: avoid;
+}
+.cv-print article + article {
+  margin-top: 3mm;
+}
+.cv-print article ul {
+  margin-top: 0.8mm;
+  padding-left: 4.5mm;
+}
+.cv-print li::marker {
+  color: var(--paper-gold);
+}
+.cv-print__title {
+  margin-top: 1mm;
+  font-size: 12pt;
+  font-weight: 600;
+  color: var(--paper-gold);
+}
+.cv-print__contacts {
+  margin-top: 2mm;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5mm 5mm;
+  font-size: 9pt;
+}
+.cv-print__meta {
+  color: var(--paper-muted);
+}
+.cv-print__pairs > div {
+  break-inside: avoid;
+}
+.cv-print__pairs dt {
+  display: inline;
+  font-weight: 600;
+}
+.cv-print__pairs dt::after {
+  content: '\a0: ';
+}
+:lang(en) .cv-print__pairs dt::after {
+  content: ': ';
+}
+.cv-print__pairs dd {
+  display: inline;
+}
+@media print {
+  body {
+    background: none;
+  }
+  .cv-print {
+    min-height: 0;
+    padding: 0;
+  }
+}

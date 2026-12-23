@@ -10,6 +10,11 @@ export const PATHS: Record<PageName, Record<Lang, string>> = {
     fr: '/cv/:profile(frontend|backend)?',
     en: '/en/resume/:profile(frontend|backend)?',
   },
+  // Source des PDF : une adresse par profil, fullstack compris.
+  cvPrint: {
+    fr: '/cv/:profile(fullstack|frontend|backend)/print',
+    en: '/en/resume/:profile(fullstack|frontend|backend)/print',
+  },
   card: { fr: '/carte', en: '/en/card' },
   notFound: { fr: '/:pathMatch(.*)*', en: '/en/:pathMatch(.*)*' },
 }

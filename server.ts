@@ -20,6 +20,7 @@ type ServerEntry = {
         stream: Readable
         status: number
         lang: string
+        noindex: boolean
         state: () => string
         ctx: { modules?: Set<string> }
       }
@@ -133,9 +134,10 @@ app.use(async (req, res, next) => {
 
     const page = await entry.render(url, api)
     if ('redirect' in page) return res.redirect(301, page.redirect)
-    const { stream, status, lang, state, ctx } = page
+    const { stream, status, lang, noindex, state, ctx } = page
 
     res.status(status).set('Content-Type', 'text/html; charset=utf-8')
+    if (noindex) res.set('X-Robots-Tag', 'noindex')
     res.write(head.replace('<html lang="fr">', `<html lang="${lang}">`))
     res.flush()
 

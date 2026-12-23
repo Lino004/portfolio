@@ -16,17 +16,21 @@ const VIEWS: Record<PageName, () => Promise<RouteComponent>> = {
   home: () => import('@/views/ViewHome.vue'),
   projects: () => import('@/views/ViewProjects.vue'),
   cv: () => import('@/views/ViewCv.vue'),
+  cvPrint: () => import('@/views/ViewCvPrint.vue'),
   card: () => import('@/views/ViewCard.vue'),
   notFound: () => import('@/views/ViewNotFound.vue'),
 }
+
+const loadCv: RouteLoader = ({ queryClient, api }, { meta, params }) =>
+  queryClient.ensureQueryData(cvOptions(api, meta.lang, cvProfile(params)))
 
 const LOADERS: Partial<Record<PageName, RouteLoader>> = {
   home: ({ queryClient, api }, { meta }) =>
     queryClient.ensureQueryData(homeOptions(api, meta.lang)),
   projects: ({ queryClient, api }, { meta }) =>
     queryClient.ensureQueryData(projectsOptions(api, meta.lang)),
-  cv: ({ queryClient, api }, { meta, params }) =>
-    queryClient.ensureQueryData(cvOptions(api, meta.lang, cvProfile(params))),
+  cv: loadCv,
+  cvPrint: loadCv,
   card: ({ queryClient, api }, { meta }) =>
     queryClient.ensureQueryData(cardOptions(api, meta.lang)),
 }
@@ -42,6 +46,7 @@ const createRoutes = (): RouteRecordRaw[] =>
         page,
         loader: LOADERS[page],
         status: page === 'notFound' ? 404 : undefined,
+        print: page === 'cvPrint',
       },
     })),
   )

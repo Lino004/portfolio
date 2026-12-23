@@ -39,7 +39,7 @@ test('/cv/fullstack redirige en 301, un profil inconnu répond 404', async ({ re
     expect(response.headers().location).toBe(location)
   }
 
-  for (const url of ['/cv/designer', '/en/resume/designer']) {
+  for (const url of ['/cv/designer', '/en/resume/designer', '/cv/designer/print']) {
     expect((await request.get(url)).status()).toBe(404)
   }
 })
@@ -80,4 +80,27 @@ test.describe('sans JavaScript', () => {
     await expect(page).toHaveURL('/cv/frontend')
     await expect(sheet(page)).toContainText('Quadra Diffusion')
   })
+})
+
+test('la page à imprimer est seule, sur une colonne et hors des moteurs de recherche', async ({
+  page,
+}) => {
+  const mismatches = collectMismatches(page)
+  const response = await page.goto('/en/resume/backend/print')
+  await hydrated(page)
+
+  expect(response?.headers()['x-robots-tag']).toBe('noindex')
+  await expect(page.getByRole('banner')).toHaveCount(0)
+  await expect(page.getByRole('contentinfo')).toHaveCount(0)
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('HOUNKANRIN')
+  await expect(page.getByRole('heading', { level: 2 })).toHaveText([
+    'Profile',
+    'Skills',
+    'Professional experience',
+    'Personal project in production',
+    'Education',
+    'Languages',
+    'Interests',
+  ])
+  expect(mismatches).toEqual([])
 })
