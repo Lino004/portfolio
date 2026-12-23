@@ -30,6 +30,7 @@ export async function render(url: string, api: ContentApi) {
   return { stream: renderToNodeStream(app, ctx), status, lang, noindex, state, ctx }
 }
 
+export { createContact } from '@/server/contact'
 export { default as createContentApi } from '@/server/content'
 export { readContent } from '@/server/content-routes'
 export { readVCard } from '@/server/vcard'
