@@ -8,7 +8,9 @@ import type { Lang } from '@/types/i18n'
 const api = createContentApi()
 
 const renderPage = async (url: string, source: ContentApi = api) => {
-  const { stream, status, lang, state, ctx } = await render(url, source)
+  const page = await render(url, source)
+  if ('redirect' in page) throw new Error(`redirection inattendue vers ${page.redirect}`)
+  const { stream, status, lang, state, ctx } = page
   const html = await text(stream)
   return { html, status, lang, state: state(), ctx }
 }
@@ -57,6 +59,13 @@ describe('render', () => {
     expect(foreign.filter((item) => (html + state).includes(item))).toEqual([])
     expect(html).toContain(expected === 'fr' ? 'Aller au contenu' : 'Skip to content')
     expect(html).not.toContain(expected === 'fr' ? 'Skip to content' : 'Aller au contenu')
+  })
+
+  it.each([
+    ['/cv/fullstack', '/cv'],
+    ['/en/resume/fullstack?ref=mail', '/en/resume?ref=mail'],
+  ])('%s redirige vers %s, sans ouvrir de flux', async (url, redirect) => {
+    await expect(render(url, api)).resolves.toEqual({ redirect })
   })
 
   it('isole deux rendus simultanés', async () => {

@@ -28,6 +28,21 @@ test('changer de profil met à jour l’adresse et la feuille, sans recharger ni
   expect(mismatches).toEqual([])
 })
 
+test('/cv/fullstack redirige en 301, un profil inconnu répond 404', async ({ request }) => {
+  for (const [url, location] of [
+    ['/cv/fullstack', '/cv'],
+    ['/en/resume/fullstack', '/en/resume'],
+  ] as const) {
+    const response = await request.get(url, { maxRedirects: 0 })
+    expect(response.status()).toBe(301)
+    expect(response.headers().location).toBe(location)
+  }
+
+  for (const url of ['/cv/designer', '/en/resume/designer']) {
+    expect((await request.get(url)).status()).toBe(404)
+  }
+})
+
 test.describe('sans JavaScript', () => {
   test.use({ javaScriptEnabled: false })
 

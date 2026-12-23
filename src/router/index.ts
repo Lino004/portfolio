@@ -5,7 +5,7 @@ import {
   type RouterHistory,
 } from 'vue-router'
 import { cardOptions, cvOptions, homeOptions, projectsOptions } from '@/queries/content'
-import { cvProfile, PATHS, routeName } from '@/router/pages'
+import { cvProfile, PATHS, routeName, toCv } from '@/router/pages'
 import { LANGS } from '@/types/i18n'
 import type { PageName, RouteLoader } from '@/types/router'
 
@@ -46,10 +46,17 @@ const createRoutes = (): RouteRecordRaw[] =>
     })),
   )
 
+/** Une seule URL pour le profil fullstack ; le serveur répond 301. */
+const createRedirects = (): RouteRecordRaw[] =>
+  LANGS.map((lang) => ({
+    path: PATHS.cv[lang].replace(/:profile.*/, 'fullstack'),
+    redirect: toCv('fullstack', lang),
+  }))
+
 const createAppRouter = (history: RouterHistory) => {
   return createRouter({
     history,
-    routes: createRoutes(),
+    routes: [...createRoutes(), ...createRedirects()],
     scrollBehavior: (to, from, savedPosition) => {
       const samePage = to.meta.page === from.meta.page
       if (savedPosition) return { ...savedPosition, behavior: 'instant' }

@@ -13,6 +13,8 @@ export async function render(url: string, api: ContentApi) {
 
   // Données et statut fixés avant d'ouvrir le flux : une fois le premier octet parti, le statut ne change plus.
   const route = router.currentRoute.value
+  if (route.redirectedFrom) return { redirect: route.fullPath }
+
   await loadRoute(route, { queryClient, api })
   const { status = 200, lang } = route.meta
   const ctx: SSRContext = {}
