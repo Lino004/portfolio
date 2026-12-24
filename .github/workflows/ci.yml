@@ -56,6 +56,9 @@ jobs:
       # build:app et non build : le typecheck a son propre job.
       - run: pnpm build:app
       - run: pnpm size
+      # PDF des CV et images : imprimés depuis le build, livrés dans le même artefact.
+      - run: pnpm exec playwright install --with-deps --only-shell chromium
+      - run: pnpm build:media
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: dist

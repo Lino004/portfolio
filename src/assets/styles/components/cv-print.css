@@ -1,88 +1,50 @@
-/* Gabarit des PDF de CV : une colonne, sans décor, couleurs du papier dans les deux thèmes. */
-@page {
+/* PDF des CV : la feuille du site, sur deux pages A4 à fond perdu. */
+@page cv {
   size: A4;
-  margin: 14mm 16mm;
-}
-.cv-print {
-  min-height: 100vh;
-  padding: 14mm max(16mm, (100vw - 178mm) / 2);
-  background: var(--paper);
-  color: var(--paper-ink-soft);
-  font-size: 9.5pt;
-  line-height: 1.5;
-  --focus: var(--paper-gold);
-}
-.cv-print :is(h1, h2, h3, p, ul, dl, dd) {
   margin: 0;
 }
-.cv-print :is(h1, h2, h3, dt) {
-  color: var(--paper-ink-strong);
+.cv-print {
+  page: cv;
+  min-height: 100vh;
+  background: var(--paper);
 }
-.cv-print h1 {
-  font-size: 20pt;
-  line-height: 1.15;
+.cv-print .ln-sheet {
+  max-width: 210mm;
+  border-radius: 0;
+  box-shadow: none;
+  animation: none;
+  print-color-adjust: exact;
 }
-.cv-print h2 {
-  margin: 5mm 0 2mm;
-  padding-bottom: 1mm;
-  border-bottom: 1.5pt solid var(--accent);
-  font-size: 12pt;
-  line-height: 1.3;
-  break-after: avoid;
+.cv-print .ln-sheet a {
+  text-decoration: none;
 }
-.cv-print h3 {
-  font-size: 10pt;
-  line-height: 1.4;
+/*
+ * Le texte d'un PDF est extrait dans l'ordre où il est peint. Les logiciels de tri des CV doivent lire
+ * le nom, les compétences, toute l'expérience, puis la formation : `z-index` fixe cet ordre, page par
+ * page, et repousse le logo et les numéros après les titres.
+ */
+.cv-print .ln-sheet__id {
+  position: static;
 }
-.cv-print a {
-  color: inherit;
+.cv-print .ln-sheet__sec,
+.cv-print .ln-sheet__mark,
+.cv-print .ln-sheet__foot,
+.cv-print .ln-sheet__h--main .ln-sheet__num {
+  position: relative;
+  z-index: 1;
 }
-.cv-print article {
-  break-inside: avoid;
+.cv-print .ln-sheet__main > .ln-sheet__sec {
+  z-index: 2;
 }
-.cv-print article + article {
-  margin-top: 3mm;
+.cv-print .ln-sheet__aside > :not(:first-child) {
+  z-index: 3;
 }
-.cv-print article ul {
-  margin-top: 0.8mm;
-  padding-left: 4.5mm;
+.cv-print .ln-sheet__mark,
+.cv-print .ln-sheet__foot {
+  z-index: 4;
 }
-.cv-print li::marker {
-  color: var(--paper-gold);
-}
-.cv-print__title {
-  margin-top: 1mm;
-  font-size: 12pt;
-  font-weight: 600;
-  color: var(--paper-gold);
-}
-.cv-print__contacts {
-  margin-top: 2mm;
-  padding: 0;
-  list-style: none;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5mm 5mm;
-  font-size: 9pt;
-}
-.cv-print__meta {
-  color: var(--paper-muted);
-}
-.cv-print__pairs > div {
-  break-inside: avoid;
-}
-.cv-print__pairs dt {
-  display: inline;
-  font-weight: 600;
-}
-.cv-print__pairs dt::after {
-  content: '\a0: ';
-}
-:lang(en) .cv-print__pairs dt::after {
-  content: ': ';
-}
-.cv-print__pairs dd {
-  display: inline;
+.cv-print .ln-sheet__running {
+  display: none;
 }
 @media print {
   body {
@@ -90,6 +52,70 @@
   }
   .cv-print {
     min-height: 0;
-    padding: 0;
+  }
+  .cv-print .ln-sheet {
+    /* À cette échelle, les compétences de chaque profil tiennent sur la première page. */
+    --scale: 0.88;
+    --running: calc(20mm / var(--scale));
+    zoom: var(--scale);
+    position: relative;
+    max-width: none;
+    /* Un peu moins de deux pages : un arrondi en ouvrirait une troisième. */
+    height: calc(593.8mm / var(--scale));
+    overflow: visible;
+    /* Le fond de la colonne latérale descend jusqu'au bas de la page 2, quel que soit son contenu. */
+    background: linear-gradient(
+      90deg,
+      var(--paper-aside) calc(100% / 3.05),
+      var(--paper) calc(100% / 3.05)
+    );
+  }
+  .cv-print :is(.ln-sheet__head, .ln-sheet__running, .ln-sheet__foot) {
+    background: var(--paper);
+  }
+  /* La marge haute, répétée sur chaque page, loge l'en-tête de la page 2 ; en page 1, elle passe sous le nom. */
+  .cv-print .ln-sheet__grid {
+    margin-top: calc(-1 * var(--running));
+    padding-top: var(--running);
+    box-decoration-break: clone;
+  }
+  .cv-print .ln-sheet__running {
+    position: absolute;
+    z-index: 4;
+    top: calc(297mm / var(--scale));
+    left: 0;
+    right: 0;
+    height: var(--running);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 0 clamp(20px, 4.5vw, 44px);
+    border-bottom: 1px solid var(--paper-line);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--paper-gold);
+  }
+  .cv-print .ln-sheet__running > :first-child {
+    font-size: 21px;
+    letter-spacing: -0.02em;
+    color: var(--paper-ink-strong);
+  }
+  .cv-print .ln-sheet__foot {
+    position: absolute;
+    inset: auto 0 -0.5px;
+  }
+  /* Chaque page retrouve les marges hautes et basses de la feuille. */
+  .cv-print :is(.ln-sheet__aside, .ln-sheet__main) {
+    box-decoration-break: clone;
+  }
+  .cv-print .ln-sheet__aside > :nth-child(2) {
+    break-before: page;
+  }
+  .cv-print :is(.ln-sheet__job, .ln-sheet__project, .ln-sheet__edu, .ln-sheet__group) {
+    break-inside: avoid;
+  }
+  .cv-print .ln-sheet__h {
+    break-after: avoid;
   }
 }

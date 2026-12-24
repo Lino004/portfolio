@@ -76,6 +76,8 @@ const fr = {
     profile: 'Profil du CV',
     profiles: { fullstack: 'Fullstack', frontend: 'Frontend', backend: 'Backend' },
     copied: 'Lien du CV copié',
+    pdf: 'Télécharger en PDF',
+    file: 'CV',
     sheet: {
       summary: 'Profil',
       skills: 'Compétences',
@@ -100,6 +102,7 @@ const fr = {
     scan: 'Scannez pour m’ajouter à vos contacts',
     qr: 'QR code contenant la fiche contact (vCard) de Mouhayad',
     copied: 'Lien de la carte copié',
+    image: 'Image (PNG)',
   },
   contact: {
     intro: 'Un CDI ou un CDD\u00a0? Écrivez-moi, je réponds sous 24\u00a0h.',

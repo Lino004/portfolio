@@ -77,6 +77,8 @@ const en: Messages = {
     profile: 'Resume profile',
     profiles: { fullstack: 'Fullstack', frontend: 'Frontend', backend: 'Backend' },
     copied: 'Resume link copied',
+    pdf: 'Download PDF',
+    file: 'Resume',
     sheet: {
       summary: 'Profile',
       skills: 'Skills',
@@ -101,6 +103,7 @@ const en: Messages = {
     scan: 'Scan to add me to your contacts',
     qr: 'QR code containing Mouhayad’s contact card (vCard)',
     copied: 'Card link copied',
+    image: 'Image (PNG)',
   },
   contact: {
     intro: 'Hiring for a permanent or fixed-term role? Write to me, I reply within 24h.',

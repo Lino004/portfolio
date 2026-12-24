@@ -55,6 +55,13 @@ export interface ExperienceSource {
   cv: Record<CvProfile, { role: Text; highlights: TextList }>
 }
 
+export interface EducationSource {
+  title: Text
+  school: Text
+  start: YearMonth
+  end: YearMonth
+}
+
 export interface CvSource {
   /** Nom et description de la miniature de l'accueil. */
   name: Text

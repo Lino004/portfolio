@@ -124,6 +124,12 @@ function renderPreloadLinks(
     .join('')
 }
 
+// Écrits par `pnpm build:media` : absents en développement tant qu'il n'a pas tourné.
+app.use(
+  '/media',
+  express.static(resolve(root, 'dist/client/media'), { maxAge: '1h', fallthrough: false }),
+)
+
 app.get('/healthz', (_req, res) => {
   res.set('Cache-Control', 'no-store').type('text/plain').send('ok')
 })

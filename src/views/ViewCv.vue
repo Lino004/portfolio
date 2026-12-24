@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import BaseButton from '@/components/base/BaseButton.vue'
 import BreadCrumb from '@/components/base/BreadCrumb.vue'
 import ContentError from '@/components/base/ContentError.vue'
@@ -6,12 +7,22 @@ import CvProfiles from '@/components/cv/CvProfiles.vue'
 import CvSheet from '@/components/cv/CvSheet.vue'
 import DecoSparkle from '@/components/deco/DecoSparkle.vue'
 import useCv from '@/composables/useCv'
+import useLang from '@/composables/useLang'
 import useMessages from '@/composables/useMessages'
 import useShareLink from '@/composables/useShareLink'
+import { cvPdfPath } from '@/router/pages'
 
+const lang = useLang()
 const t = useMessages()
 const shareLink = useShareLink()
 const { data, isError, refetch } = useCv()
+
+/** Nom du fichier enregistré : c'est lui que le recruteur retrouve dans ses téléchargements. */
+const pdfName = computed(
+  () =>
+    data.value &&
+    `${t.value.cv.file} ${t.value.cv.profiles[data.value.profile]} - ${data.value.identity.fullName}.pdf`,
+)
 </script>
 
 <template>
@@ -24,9 +35,18 @@ const { data, isError, refetch } = useCv()
     </div>
     <div class="pf-cv-toolbar">
       <CvProfiles :current="data.profile" />
-      <BaseButton class="ln-needs-js" variant="outline" glyph="↗" @click="shareLink(t.cv.copied)">{{
-        t.share
-      }}</BaseButton>
+      <div class="pf-row pf-row--10">
+        <BaseButton
+          class="ln-needs-js"
+          variant="outline"
+          glyph="↗"
+          @click="shareLink(t.cv.copied)"
+          >{{ t.share }}</BaseButton
+        >
+        <BaseButton glyph="↓" :href="cvPdfPath(data.profile, lang)" :download="pdfName">{{
+          t.cv.pdf
+        }}</BaseButton>
+      </div>
     </div>
     <CvSheet :key="data.profile" :cv="data" />
   </div>
