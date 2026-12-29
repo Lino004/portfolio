@@ -1,5 +1,6 @@
 import { reactive, ref, watch } from 'vue'
 import sendContact from '@/api/contact'
+import useStats from '@/composables/useStats'
 import {
   CONTACT_FIELDS,
   HONEYPOT,
@@ -10,6 +11,7 @@ import {
 import { validateContact } from '@/utils/contact'
 
 const useContactForm = () => {
+  const stats = useStats()
   const values = reactive<ContactMessage>({ name: '', email: '', message: '' })
   const trap = ref('')
   const errors = ref<ContactErrors>({})
@@ -40,7 +42,9 @@ const useContactForm = () => {
       return
     }
     status.value = result.status
-    if (result.status === 'sent') Object.assign(values, { name: '', email: '', message: '' })
+    if (result.status !== 'sent') return
+    Object.assign(values, { name: '', email: '', message: '' })
+    stats.event('contact/message-envoye')
   }
 
   return { values, trap, errors, status, submit }
