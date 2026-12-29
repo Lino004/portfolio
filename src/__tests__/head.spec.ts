@@ -69,6 +69,15 @@ describe('métadonnées', () => {
       `<title>${MESSAGES.fr.titles.cv.backend}</title>`,
     )
   })
+
+  it('ne transmet l’adresse des statistiques que si elle est réglée', async () => {
+    const statsUrl = 'https://stats.mhyad.com'
+
+    expect(await readHead('/')).not.toContain('stats')
+    expect(await readHead('/', { origin: ORIGIN, statsUrl })).toContain(
+      `<meta name="stats-url" content="${statsUrl}">`,
+    )
+  })
 })
 
 const readData = async (url: string) => {

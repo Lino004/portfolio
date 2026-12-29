@@ -30,6 +30,7 @@ const fr = {
   },
   footer: {
     role: 'Développeur Fullstack · Dakar',
+    stats: 'Mesure d’audience anonyme, sans cookie',
   },
   breadcrumb: 'Fil d’Ariane',
   share: 'Partager',

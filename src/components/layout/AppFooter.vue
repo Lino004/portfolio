@@ -29,7 +29,8 @@ const isHome = computed(() => route.meta.page === 'home')
       <span
         >© {{ site?.year }} Mouhayad · mhyad.com<template v-if="isHome">
           · {{ t.footer.role }}</template
-        ></span
+        >
+        · {{ t.footer.stats }}</span
       >
     </div>
   </footer>

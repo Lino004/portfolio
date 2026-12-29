@@ -18,6 +18,7 @@ test.describe('serveur de production', () => {
         MAIL_TRANSPORT: 'console',
         SITE_ENV: 'production',
         SITE_URL: 'https://exemple.com/',
+        STATS_URL: 'https://stats.exemple.com/',
       },
       stdio: 'ignore',
     })
@@ -42,6 +43,7 @@ test.describe('serveur de production', () => {
     expect(home.headers()['x-robots-tag']).toBeUndefined()
     const html = await home.text()
     expect(html).toContain('<link rel="canonical" href="https://exemple.com/">')
+    expect(html).toContain('<meta name="stats-url" content="https://stats.exemple.com">')
 
     const print = await request.get(`${origin}/cv/fullstack/print`)
     expect(print.headers()['x-robots-tag']).toBe('noindex')

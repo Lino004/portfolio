@@ -5,7 +5,7 @@ import { cvProfile } from '@/router/pages'
 import { frenchSpacing } from '@/server/format'
 import { escapeHtml } from '@/server/html'
 import { LANGS, type Lang } from '@/types/i18n'
-import type { SiteOptions } from '@/types/site'
+import { STATS_META, type SiteOptions } from '@/types/site'
 
 type Attributes = Record<string, string>
 
@@ -37,18 +37,21 @@ export const alternates = (path: (lang: Lang) => string | undefined, origin: str
 export const renderHead = (
   router: Router,
   route: RouteLocationNormalized,
-  { origin }: SiteOptions,
+  { origin, statsUrl }: SiteOptions,
 ) => {
   const title = pageTitle(route)
   const path = pagePath(router, route)
-  const titleTag = `<title>${escapeHtml(title)}</title>`
-  if (!path) return titleTag
+  const common = [
+    `<title>${escapeHtml(title)}</title>`,
+    ...(statsUrl ? [meta(STATS_META, statsUrl)] : []),
+  ]
+  if (!path) return common.join('')
 
   const { lang } = route.meta
   const url = origin + path
   const description = describe(route)
   return [
-    titleTag,
+    ...common,
     meta('description', description),
     tag('link', { rel: 'canonical', href: url }),
     ...alternates((other) => pagePath(router, route, other), origin).map((link) =>

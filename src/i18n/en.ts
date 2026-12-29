@@ -32,6 +32,7 @@ const en: Messages = {
   },
   footer: {
     role: 'Fullstack Developer · Dakar',
+    stats: 'Anonymous, cookie-free analytics',
   },
   breadcrumb: 'Breadcrumb',
   share: 'Share',

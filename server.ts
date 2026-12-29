@@ -12,7 +12,7 @@ type Contact = (
   body: unknown,
   ip: string,
 ) => Promise<{ status: number; fields?: Record<string, string> }>
-type SiteOptions = { origin: string }
+type SiteOptions = { origin: string; statsUrl?: string }
 type ServerEntry = {
   createContact: (env: NodeJS.ProcessEnv) => Contact
   createContentApi: () => ContentApi
@@ -49,10 +49,11 @@ const isProd = process.argv.includes('--prod')
 const port = Number(process.env.PORT ?? 5173)
 const root = import.meta.dirname
 const shutdownTimeout = 10_000
-// Le référencement se demande explicitement : une préproduction oubliée reste invisible.
+// Référencement et mesure d'audience se demandent explicitement : une préproduction oubliée reste invisible.
 const isPublic = process.env.SITE_ENV === 'production'
 const site: SiteOptions = {
   origin: new URL(process.env.SITE_URL ?? 'https://mhyad.com').origin,
+  statsUrl: isPublic && process.env.STATS_URL ? new URL(process.env.STATS_URL).origin : undefined,
 }
 // En production, l'envoi simulé se demande explicitement : sinon les messages se perdraient sans bruit.
 const env = { MAIL_TRANSPORT: isProd ? 'resend' : 'console', ...process.env }
@@ -265,7 +266,10 @@ const server = app.listen(port, (error) => {
   if (error) throw error
   console.log(`[ssr] http://localhost:${port} (${isProd ? 'production' : 'développement'})`)
   if (isProd) {
-    console.log(`[ssr] ${site.origin}, référencé : ${isPublic ? 'oui' : 'non'}`)
+    const stats = site.statsUrl ?? 'aucune'
+    console.log(
+      `[ssr] ${site.origin}, référencé : ${isPublic ? 'oui' : 'non'}, audience : ${stats}`,
+    )
   }
 })
 
