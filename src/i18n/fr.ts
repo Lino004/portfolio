@@ -1,4 +1,15 @@
 const fr = {
+  titles: {
+    home: 'Mouhayad HOUNKANRIN AYINLA, Développeur Fullstack Senior',
+    projects: 'Projets SaaS, PWA et API en production - Mouhayad',
+    cv: {
+      fullstack: 'CV Développeur Fullstack Senior .NET / Vue.js - Mouhayad',
+      frontend: 'CV Développeur Front-end Senior Vue.js / TypeScript - Mouhayad',
+      backend: 'CV Développeur Backend Senior Node.js / .NET - Mouhayad',
+    },
+    card: 'Carte de visite et coordonnées - Mouhayad',
+    notFound: 'Page introuvable - Mouhayad',
+  },
   header: {
     home: 'Lin·oo· - accueil mhyad.com',
     skip: 'Aller au contenu',
@@ -17,7 +28,9 @@ const fr = {
     cv: 'CV',
     contact: 'Contact',
   },
-  footer: { role: 'Développeur Fullstack · Dakar' },
+  footer: {
+    role: 'Développeur Fullstack · Dakar',
+  },
   breadcrumb: 'Fil d’Ariane',
   share: 'Partager',
   copyFailed: 'Copie impossible\u00a0: le lien est dans la barre d’adresse.',

@@ -1,6 +1,17 @@
 import type { Messages } from '@/types/i18n'
 
 const en: Messages = {
+  titles: {
+    home: 'Mouhayad HOUNKANRIN AYINLA, Senior Fullstack Developer',
+    projects: 'SaaS, PWA and API projects in production - Mouhayad',
+    cv: {
+      fullstack: 'Resume, Senior Fullstack Developer .NET / Vue.js - Mouhayad',
+      frontend: 'Resume, Senior Front-end Developer Vue.js / TypeScript - Mouhayad',
+      backend: 'Resume, Senior Backend Developer Node.js / .NET - Mouhayad',
+    },
+    card: 'Business card and contact details - Mouhayad',
+    notFound: 'Page not found - Mouhayad',
+  },
   header: {
     home: 'Lin·oo· - mhyad.com home',
     skip: 'Skip to content',
@@ -19,7 +30,9 @@ const en: Messages = {
     cv: 'CV',
     contact: 'Contact',
   },
-  footer: { role: 'Fullstack Developer · Dakar' },
+  footer: {
+    role: 'Fullstack Developer · Dakar',
+  },
   breadcrumb: 'Breadcrumb',
   share: 'Share',
   copyFailed: 'Could not copy: the link is in the address bar.',

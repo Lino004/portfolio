@@ -6,13 +6,14 @@ import type { ContentApi } from '@/types/content'
 import type { Lang } from '@/types/i18n'
 
 const api = createContentApi()
+const site = { origin: 'https://mhyad.com' }
 
 const renderPage = async (url: string, source: ContentApi = api) => {
-  const page = await render(url, source)
+  const page = await render(url, source, site)
   if ('redirect' in page) throw new Error(`redirection inattendue vers ${page.redirect}`)
-  const { stream, status, lang, noindex, state, ctx } = page
+  const { stream, status, lang, noindex, head, state, ctx } = page
   const html = await text(stream)
-  return { html, status, lang, noindex, state: state(), ctx }
+  return { html, status, lang, noindex, head, state: state(), ctx }
 }
 
 /** Textes assez longs pour ne pas se trouver par hasard dans une classe ou un attribut. */
@@ -65,7 +66,7 @@ describe('render', () => {
     ['/cv/fullstack', '/cv'],
     ['/en/resume/fullstack?ref=mail', '/en/resume?ref=mail'],
   ])('%s redirige vers %s, sans ouvrir de flux', async (url, redirect) => {
-    await expect(render(url, api)).resolves.toEqual({ redirect })
+    await expect(render(url, api, site)).resolves.toEqual({ redirect })
   })
 
   it('n’exclut des moteurs de recherche que la page à imprimer', async () => {
@@ -98,7 +99,7 @@ describe('render', () => {
   it('échoue avant d’ouvrir le flux si le contenu est indisponible', async () => {
     const failing = { ...api, getHome: () => Promise.reject(new Error('indisponible')) }
 
-    await expect(render('/', failing)).rejects.toThrow('indisponible')
+    await expect(render('/', failing, site)).rejects.toThrow('indisponible')
   })
 
   it('collecte les modules rendus pour les preloads', async () => {

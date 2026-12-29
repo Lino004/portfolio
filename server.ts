@@ -12,6 +12,7 @@ type Contact = (
   body: unknown,
   ip: string,
 ) => Promise<{ status: number; fields?: Record<string, string> }>
+type SiteOptions = { origin: string }
 type ServerEntry = {
   createContact: (env: NodeJS.ProcessEnv) => Contact
   createContentApi: () => ContentApi
@@ -20,6 +21,7 @@ type ServerEntry = {
   render: (
     url: string,
     api: ContentApi,
+    site: SiteOptions,
   ) => Promise<
     | { redirect: string }
     | {
@@ -27,6 +29,7 @@ type ServerEntry = {
         status: number
         lang: string
         noindex: boolean
+        head: string
         state: () => string
         ctx: { modules?: Set<string> }
       }
@@ -45,6 +48,9 @@ const isProd = process.argv.includes('--prod')
 const port = Number(process.env.PORT ?? 5173)
 const root = import.meta.dirname
 const shutdownTimeout = 10_000
+const site: SiteOptions = {
+  origin: new URL(process.env.SITE_URL ?? 'https://mhyad.com').origin,
+}
 // En production, l'envoi simulé se demande explicitement : sinon les messages se perdraient sans bruit.
 const env = { MAIL_TRANSPORT: isProd ? 'resend' : 'console', ...process.env }
 
@@ -170,13 +176,18 @@ app.use(async (req, res, next) => {
     const template = await loadTemplate(url)
     const [head = '', tail = ''] = template.split('<!--app-html-->')
 
-    const page = await entry.render(url, api)
+    const page = await entry.render(url, api, site)
     if ('redirect' in page) return res.redirect(301, page.redirect)
-    const { stream, status, lang, noindex, state, ctx } = page
+    const { stream, status, lang, noindex, head: pageHead, state, ctx } = page
 
     res.status(status).set('Content-Type', 'text/html; charset=utf-8')
     if (noindex) res.set('X-Robots-Tag', 'noindex')
-    res.write(head.replace('<html lang="fr">', `<html lang="${lang}">`))
+    res.write(
+      head
+        .replace('<html lang="fr">', `<html lang="${lang}">`)
+        // Fonction : dans une chaîne de remplacement, un « $& » du contenu serait interprété.
+        .replace('<!--app-head-->', () => pageHead),
+    )
     res.flush()
 
     stream.on('error', (error) => {
@@ -187,7 +198,6 @@ app.use(async (req, res, next) => {
     stream.on('end', () => {
       res.end(
         tail
-          // Fonction : dans une chaîne de remplacement, un « $& » du contenu serait interprété.
           .replace('<!--app-state-->', () => state())
           .replace('<!--app-preload-->', () => renderPreloadLinks(ctx.modules, manifest, template)),
       )

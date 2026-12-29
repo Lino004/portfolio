@@ -1,0 +1,72 @@
+// @vitest-environment node
+import { describe, expect, it } from 'vitest'
+import { createContentApi, render } from '@/entry-server'
+import MESSAGES from '@/i18n'
+import type { SiteOptions } from '@/types/site'
+
+const ORIGIN = 'https://mhyad.com'
+const api = createContentApi()
+
+const readHead = async (url: string, site: SiteOptions = { origin: ORIGIN }) => {
+  const page = await render(url, api, site)
+  if ('redirect' in page) throw new Error(`redirection inattendue vers ${page.redirect}`)
+  page.stream.destroy()
+  return page.head
+}
+
+const PAGES = [
+  ['/', '/', '/en'],
+  ['/en', '/', '/en'],
+  ['/projets?tag=pwa', '/projets', '/en/projects'],
+  ['/cv/', '/cv', '/en/resume'],
+  ['/cv/frontend', '/cv/frontend', '/en/resume/frontend'],
+  ['/en/resume/backend', '/cv/backend', '/en/resume/backend'],
+  ['/en/card?ref=mail', '/carte', '/en/card'],
+] as const
+
+describe('métadonnées', () => {
+  it.each(PAGES)('%s a une adresse canonique et ses traductions', async (url, fr, en) => {
+    const head = await readHead(url)
+    const own = url.startsWith('/en') ? en : fr
+
+    expect(head).toContain(`<link rel="canonical" href="${ORIGIN}${own}">`)
+    expect(head).toContain(`<meta property="og:url" content="${ORIGIN}${own}">`)
+    expect(head).toContain(`<link rel="alternate" hreflang="fr" href="${ORIGIN}${fr}">`)
+    expect(head).toContain(`<link rel="alternate" hreflang="en" href="${ORIGIN}${en}">`)
+    expect(head).toContain(`<link rel="alternate" hreflang="x-default" href="${ORIGIN}${fr}">`)
+  })
+
+  it('donne à chaque page un titre et une description uniques, de longueur affichable', async () => {
+    const heads = await Promise.all(
+      ['', '/en'].flatMap((lang) => {
+        const [projects, cv, card] = lang
+          ? ['/projects', '/resume', '/card']
+          : ['/projets', '/cv', '/carte']
+        return ['', projects, cv, `${cv}/frontend`, `${cv}/backend`, card].map((path) =>
+          readHead(`${lang}${path}` || '/'),
+        )
+      }),
+    )
+    const titles = heads.map((head) => /<title>(.+?)<\/title>/.exec(head)?.[1] ?? '')
+    const descriptions = heads.map(
+      (head) => /name="description" content="(.+?)"/.exec(head)?.[1] ?? '',
+    )
+
+    expect(new Set(titles).size).toBe(heads.length)
+    expect(new Set(descriptions).size).toBe(heads.length)
+    expect(titles.filter(({ length }) => length < 20 || length > 65)).toEqual([])
+    expect(descriptions.filter(({ length }) => length < 70 || length > 155)).toEqual([])
+  })
+
+  it('partage une image de la langue de la page', async () => {
+    expect(await readHead('/cv')).toContain(`content="${ORIGIN}/media/og-fr.png"`)
+    expect(await readHead('/en/resume')).toContain(`content="${ORIGIN}/media/og-en.png"`)
+  })
+
+  it('n’écrit que le titre pour une page absente ou à imprimer', async () => {
+    expect(await readHead('/nimporte')).toBe(`<title>${MESSAGES.fr.titles.notFound}</title>`)
+    expect(await readHead('/cv/backend/print')).toBe(
+      `<title>${MESSAGES.fr.titles.cv.backend}</title>`,
+    )
+  })
+})
