@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
-import { createContentApi, render } from '@/entry-server'
+import { createContentApi, createSitemap, render } from '@/entry-server'
 import MESSAGES from '@/i18n'
 import type { SiteOptions } from '@/types/site'
 
@@ -110,5 +110,19 @@ describe('données structurées', () => {
 
   it('n’en donne pas pour une page absente', async () => {
     expect(await readData('/nimporte')).toBeNull()
+  })
+})
+
+describe('sitemap', () => {
+  it('liste les six pages dans les deux langues, et elles existent toutes', async () => {
+    const locations = [...createSitemap(ORIGIN).matchAll(/<loc>(.+?)<\/loc>/g)].map(
+      ([, url = '']) => url,
+    )
+    const heads = await Promise.all(locations.map((url) => readHead(new URL(url).pathname)))
+
+    expect(new Set(locations).size).toBe(12)
+    heads.forEach((head, index) => {
+      expect(head).toContain(`<link rel="canonical" href="${locations[index]}">`)
+    })
   })
 })

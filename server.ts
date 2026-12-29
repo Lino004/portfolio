@@ -16,6 +16,7 @@ type SiteOptions = { origin: string }
 type ServerEntry = {
   createContact: (env: NodeJS.ProcessEnv) => Contact
   createContentApi: () => ContentApi
+  createSitemap: (origin: string) => string
   readVCard: (api: ContentApi, lang: 'fr' | 'en') => Promise<string>
   readContent: (api: ContentApi, path: string[]) => Promise<unknown>
   render: (
@@ -48,6 +49,8 @@ const isProd = process.argv.includes('--prod')
 const port = Number(process.env.PORT ?? 5173)
 const root = import.meta.dirname
 const shutdownTimeout = 10_000
+// Le référencement se demande explicitement : une préproduction oubliée reste invisible.
+const isPublic = process.env.SITE_ENV === 'production'
 const site: SiteOptions = {
   origin: new URL(process.env.SITE_URL ?? 'https://mhyad.com').origin,
 }
@@ -60,6 +63,12 @@ app.disable('x-powered-by')
 // Caddy, sur le même hôte ou le réseau Docker. Sans cela, tous les visiteurs partageraient son IP.
 app.set('trust proxy', ['loopback', 'uniquelocal'])
 app.use(compression())
+if (!isPublic) {
+  app.use((_req, res, next) => {
+    res.set('X-Robots-Tag', 'noindex')
+    next()
+  })
+}
 
 let vite: ViteDevServer | undefined
 let getRuntime: () => Promise<Runtime>
@@ -138,6 +147,23 @@ app.use(
 
 app.get('/healthz', (_req, res) => {
   res.set('Cache-Control', 'no-store').type('text/plain').send('ok')
+})
+
+// Rien n'est interdit, même hors production : un robot doit pouvoir lire le `noindex`.
+app.get('/robots.txt', (_req, res) => {
+  const rules = 'User-agent: *\nDisallow:\n'
+  res
+    .set('Cache-Control', 'public, max-age=3600')
+    .type('text/plain')
+    .send(isPublic ? `${rules}\nSitemap: ${site.origin}/sitemap.xml\n` : rules)
+})
+
+app.get('/sitemap.xml', async (_req, res) => {
+  const { entry } = await getRuntime()
+  res
+    .set('Cache-Control', 'public, max-age=3600')
+    .type('application/xml')
+    .send(entry.createSitemap(site.origin))
 })
 
 app.get(['/mouhayad-linoo.vcf', '/en/mouhayad-linoo.vcf'], async (req, res) => {
@@ -238,6 +264,9 @@ app.use(errorHandler)
 const server = app.listen(port, (error) => {
   if (error) throw error
   console.log(`[ssr] http://localhost:${port} (${isProd ? 'production' : 'développement'})`)
+  if (isProd) {
+    console.log(`[ssr] ${site.origin}, référencé : ${isPublic ? 'oui' : 'non'}`)
+  }
 })
 
 const shutdown = (signal: NodeJS.Signals) => {

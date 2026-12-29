@@ -38,4 +38,5 @@ export async function render(url: string, api: ContentApi, site: SiteOptions) {
 export { createContact } from '@/server/contact'
 export { default as createContentApi } from '@/server/content'
 export { readContent } from '@/server/content-routes'
+export { createSitemap } from '@/server/sitemap'
 export { readVCard } from '@/server/vcard'

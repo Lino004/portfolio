@@ -28,7 +28,7 @@ const describe = ({ meta: { page, lang }, params }: RouteLocationNormalized) => 
 }
 
 /** Adresses de la page dans chaque langue. Le français sert aussi aux autres langues. */
-const alternates = (path: (lang: Lang) => string | undefined, origin: string) =>
+export const alternates = (path: (lang: Lang) => string | undefined, origin: string) =>
   [...LANGS.map((lang) => [lang, lang] as const), ['x-default', 'fr'] as const].map(
     ([hreflang, lang]) => ({ hreflang, href: `${origin}${path(lang)}` }),
   )

@@ -28,3 +28,11 @@ test('un filtre ne change pas l’adresse canonique', async ({ page }) => {
   await expect(page).toHaveURL('/projets?tag=pwa')
   await expect(canonical(page)).toHaveAttribute('href', 'https://mhyad.com/projets')
 })
+
+test('hors production, tout est exclu des moteurs de recherche', async ({ request }) => {
+  for (const url of ['/', '/favicon.svg', '/api/content/fr/home', '/sitemap.xml']) {
+    expect((await request.get(url)).headers()['x-robots-tag']).toBe('noindex')
+  }
+  const robots = await request.get('/robots.txt')
+  expect(await robots.text()).toBe('User-agent: *\nDisallow:\n')
+})
