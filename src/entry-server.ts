@@ -5,6 +5,7 @@ import createApp from '@/main'
 import loadRoute from '@/router/load'
 import { renderHead } from '@/server/head'
 import { jsonScript } from '@/server/html'
+import { renderStructuredData } from '@/server/structured-data'
 import type { ContentApi } from '@/types/content'
 import type { SiteOptions } from '@/types/site'
 
@@ -20,7 +21,8 @@ export async function render(url: string, api: ContentApi, site: SiteOptions) {
 
   await loadRoute(route, { queryClient, api })
   const { status = 200, lang, print: noindex = false } = route.meta
-  const head = renderHead(router, route, site)
+  const head =
+    renderHead(router, route, site) + (await renderStructuredData(router, route, api, site))
   const ctx: SSRContext = {}
 
   /** État à relire à l'hydratation ; à appeler une fois le flux terminé. */

@@ -70,3 +70,45 @@ describe('métadonnées', () => {
     )
   })
 })
+
+const readData = async (url: string) => {
+  const [, json = 'null'] =
+    /<script type="application\/ld\+json">(.+?)<\/script>/.exec(await readHead(url)) ?? []
+  return JSON.parse(json)
+}
+
+describe('données structurées', () => {
+  it('décrit la même personne dans les deux langues', async () => {
+    const [fr, en] = await Promise.all([readData('/'), readData('/en')])
+
+    expect(fr['@type']).toBe('ProfilePage')
+    expect(fr.mainEntity).toMatchObject({
+      '@type': 'Person',
+      '@id': `${ORIGIN}/#mouhayad`,
+      name: 'Mouhayad I. HOUNKANRIN AYINLA',
+      jobTitle: 'Développeur Fullstack Senior',
+    })
+    expect(fr.mainEntity.sameAs).toContain('https://github.com/lino004')
+    expect(en.mainEntity['@id']).toBe(fr.mainEntity['@id'])
+    expect(en.mainEntity.jobTitle).toBe('Senior Fullstack Developer')
+  })
+
+  it('donne le fil d’Ariane des autres pages', async () => {
+    const { '@type': type, itemListElement } = await readData('/en/resume/frontend')
+
+    expect(type).toBe('BreadcrumbList')
+    expect(itemListElement).toEqual([
+      { '@type': 'ListItem', position: 1, name: 'mhyad.com', item: `${ORIGIN}/en` },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: 'My resume',
+        item: `${ORIGIN}/en/resume/frontend`,
+      },
+    ])
+  })
+
+  it('n’en donne pas pour une page absente', async () => {
+    expect(await readData('/nimporte')).toBeNull()
+  })
+})
