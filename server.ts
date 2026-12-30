@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import type { Readable } from 'node:stream'
@@ -64,11 +65,39 @@ app.disable('x-powered-by')
 // Caddy, sur le même hôte ou le réseau Docker. Sans cela, tous les visiteurs partageraient son IP.
 app.set('trust proxy', ['loopback', 'uniquelocal'])
 app.use(compression())
-if (!isPublic) {
-  app.use((_req, res, next) => {
-    res.set('X-Robots-Tag', 'noindex')
-    next()
+
+const securityHeaders: Record<string, string> = {
+  'X-Content-Type-Options': 'nosniff',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'Permissions-Policy': 'camera=(), geolocation=(), microphone=(), payment=(), usb=()',
+  'Cross-Origin-Opener-Policy': 'same-origin',
+}
+if (isPublic) securityHeaders['Strict-Transport-Security'] = 'max-age=31536000'
+else securityHeaders['X-Robots-Tag'] = 'noindex'
+
+app.use((_req, res, next) => {
+  res.set(securityHeaders)
+  next()
+})
+
+/** Les seuls scripts en ligne autorisés sont ceux d'index.html, reconnus à leur empreinte. */
+function contentSecurityPolicy(template: string): string {
+  const hashes = [...template.matchAll(/<script>([^]*?)<\/script>/g)].map(([, script = '']) => {
+    // Le navigateur calcule l'empreinte après avoir normalisé les fins de ligne.
+    const source = script.replaceAll('\r\n', '\n')
+    return `'sha256-${createHash('sha256').update(source).digest('base64')}'`
   })
+  return [
+    "default-src 'self'",
+    ["script-src 'self'", ...hashes].join(' '),
+    // Les composants passent des variables CSS dans des attributs `style`.
+    "style-src-attr 'unsafe-inline'",
+    ["connect-src 'self'", site.statsUrl].filter(Boolean).join(' '),
+    "object-src 'none'",
+    "base-uri 'none'",
+    "form-action 'self'",
+    "frame-ancestors 'none'",
+  ].join('; ')
 }
 
 let vite: ViteDevServer | undefined
@@ -78,6 +107,8 @@ if (isProd) {
   const clientDir = resolve(root, 'dist/client')
 
   const template = await readFile(resolve(clientDir, 'index.html'), 'utf-8')
+  // Absente en développement : Vite y injecte ses propres scripts et styles en ligne.
+  securityHeaders['Content-Security-Policy'] = contentSecurityPolicy(template)
   const manifest = JSON.parse(
     await readFile(resolve(clientDir, '.vite/ssr-manifest.json'), 'utf-8'),
   ) as SsrManifest
