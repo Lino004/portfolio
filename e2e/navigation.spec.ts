@@ -74,6 +74,18 @@ test.describe('mobile', () => {
     await expect(button).toBeFocused()
   })
 
+  test('Échap ferme le menu même si le bouton n’a pas le focus (Safari)', async ({ page }) => {
+    await page.goto('/')
+    await hydrated(page)
+    const button = page.getByRole('button', { name: 'Menu' })
+    await button.click()
+    await button.evaluate((element) => element.blur())
+
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('navigation', { name: 'Navigation mobile' })).toBeHidden()
+    await expect(button).toBeFocused()
+  })
+
   test('le menu se referme après navigation', async ({ page }) => {
     await page.goto('/')
     await hydrated(page)

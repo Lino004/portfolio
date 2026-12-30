@@ -46,8 +46,9 @@ const items = computed(() => {
 const closeMenu = () => {
   menuOpen.value = false
 }
-const onEscape = () => {
-  if (!menuOpen.value) return
+// Sur le document : dans Safari, un clic ne donne pas le focus au bouton du menu.
+const onKeydown = ({ key }: KeyboardEvent) => {
+  if (key !== 'Escape' || !menuOpen.value) return
   closeMenu()
   menuButton.value?.focus()
 }
@@ -57,12 +58,18 @@ const onDocumentClick = (event: MouseEvent) => {
 
 watch(() => route.fullPath, closeMenu)
 
-onMounted(() => document.addEventListener('click', onDocumentClick))
-onBeforeUnmount(() => document.removeEventListener('click', onDocumentClick))
+onMounted(() => {
+  document.addEventListener('click', onDocumentClick)
+  document.addEventListener('keydown', onKeydown)
+})
+onBeforeUnmount(() => {
+  document.removeEventListener('click', onDocumentClick)
+  document.removeEventListener('keydown', onKeydown)
+})
 </script>
 
 <template>
-  <header ref="header" class="ln-header" @keydown.esc="onEscape">
+  <header ref="header" class="ln-header">
     <div class="ln-container ln-header__bar">
       <RouterLink :to="toPage('home', lang)" :aria-label="t.header.home"><WordMark /></RouterLink>
       <nav class="ln-nav" :aria-label="t.header.mainNav">
