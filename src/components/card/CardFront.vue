@@ -33,7 +33,7 @@ const mailLabel = computed(() => `${t.value.card.mail} ${identity.email}`)
       dot="rgba(255, 200, 61, 0.7)"
       style="left: 4.5cqw; bottom: 5cqw; background-size: 1.4cqw 1.4cqw"
     />
-    <DecoSparkle size="2.6cqw" twinkle style="right: 9cqw; top: 6.5cqw" />
+    <DecoSparkle size="2.6cqw" twinkle style="right: 9cqw; top: 12cqw" />
     <DecoSparkle size="1.6cqw" style="left: 30cqw; top: 4cqw; opacity: 0.7" />
     <div class="ln-bcard__logo" aria-hidden="true">Lin<span>·oo·</span></div>
     <span class="ln-bcard__stamp" aria-hidden="true">Fullstack dev</span>
