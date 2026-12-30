@@ -61,7 +61,8 @@ const open = async (
   url: string,
   options: Parameters<Browser['newPage']>[0] = {},
 ) => {
-  const page = await browser.newPage({ reducedMotion: 'reduce', ...options })
+  // bypassCSP : les captures ajoutent leur propre feuille de style.
+  const page = await browser.newPage({ reducedMotion: 'reduce', bypassCSP: true, ...options })
   const response = await page.goto(ORIGIN + url, { waitUntil: 'networkidle' })
   if (!response?.ok()) throw new Error(`${url} a répondu ${response?.status()}`)
   await page.evaluate(() => document.fonts.ready.then(() => undefined))

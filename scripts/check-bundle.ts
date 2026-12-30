@@ -5,7 +5,7 @@ import { gzipSync } from 'node:zlib'
 type Chunk = { file: string; isEntry?: boolean; imports?: string[]; css?: string[] }
 type Manifest = Record<string, Chunk>
 
-const BUDGETS: Record<string, number> = { '.js': 80_000, '.css': 15_000 }
+const BUDGETS: Record<string, number> = { '.js': 76_000, '.css': 12_000 }
 const HOME_VIEW = 'src/views/ViewHome.vue'
 
 const dir = resolve(import.meta.dirname, '../dist/client')

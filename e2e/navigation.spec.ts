@@ -46,6 +46,15 @@ test('une ancre s’arrête sous l’en-tête', async ({ page }) => {
     .toBe(84)
 })
 
+test('arriver par une ancre place la section sous l’en-tête', async ({ page }) => {
+  await page.goto('/#mon-cv')
+  await hydrated(page)
+
+  await expect
+    .poll(async () => Math.round((await page.locator('#mon-cv').boundingBox())?.y ?? -1))
+    .toBe(84)
+})
+
 test.describe('mobile', () => {
   test.use({ viewport: { width: 390, height: 800 } })
 
@@ -62,6 +71,18 @@ test.describe('mobile', () => {
 
     await page.keyboard.press('Escape')
     await expect(menu).toBeHidden()
+    await expect(button).toBeFocused()
+  })
+
+  test('Échap ferme le menu même si le bouton n’a pas le focus (Safari)', async ({ page }) => {
+    await page.goto('/')
+    await hydrated(page)
+    const button = page.getByRole('button', { name: 'Menu' })
+    await button.click()
+    await button.evaluate((element) => element.blur())
+
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('navigation', { name: 'Navigation mobile' })).toBeHidden()
     await expect(button).toBeFocused()
   })
 

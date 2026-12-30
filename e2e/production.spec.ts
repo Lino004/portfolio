@@ -49,6 +49,15 @@ test.describe('serveur de production', () => {
     expect(print.headers()['x-robots-tag']).toBe('noindex')
   })
 
+  test('HTTPS est imposé, et seule la mesure d’audience sort du site', async ({ request }) => {
+    const headers = (await request.get(`${origin}/`)).headers()
+
+    expect(headers['strict-transport-security']).toBe('max-age=31536000')
+    expect(headers['content-security-policy']).toContain(
+      "connect-src 'self' https://stats.exemple.com;",
+    )
+  })
+
   test('robots.txt annonce le sitemap, et ses adresses répondent', async ({ request }) => {
     const robots = await request.get(`${origin}/robots.txt`)
     expect(await robots.text()).toContain('Sitemap: https://exemple.com/sitemap.xml')

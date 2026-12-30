@@ -23,8 +23,14 @@ const collectHits = async (page: Page) => {
     async (route) => {
       const response = await route.fetch()
       const html = await response.text()
+      const headers = response.headers()
+      const csp = headers['content-security-policy']
+      if (csp) {
+        headers['content-security-policy'] = csp.replace('connect-src', `connect-src ${STATS_URL}`)
+      }
       await route.fulfill({
         response,
+        headers,
         body: html.replace('</title>', `</title><meta name="stats-url" content="${STATS_URL}">`),
       })
     },
