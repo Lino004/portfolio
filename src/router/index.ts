@@ -65,9 +65,10 @@ const createAppRouter = (history: RouterHistory) => {
     scrollBehavior: (to, from, savedPosition) => {
       const samePage = to.meta.page === from.meta.page
       if (savedPosition) return { ...savedPosition, behavior: 'instant' }
-      // Dans la même page, le défilement suit la CSS (fluide, sauf prefers-reduced-motion).
+      // Fluide ici, jamais en CSS : au chargement, l'animation du navigateur s'ajouterait à ce déplacement.
       if (to.hash) {
-        return { el: to.hash, top: HEADER_OFFSET, behavior: samePage ? 'auto' : 'instant' }
+        const smooth = samePage && !matchMedia('(prefers-reduced-motion: reduce)').matches
+        return { el: to.hash, top: HEADER_OFFSET, behavior: smooth ? 'smooth' : 'instant' }
       }
       // Langue, filtre ou profil : la page reste où elle est.
       const sameUrl = to.path === from.path && to.query.tag === from.query.tag

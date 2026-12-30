@@ -46,6 +46,15 @@ test('une ancre s’arrête sous l’en-tête', async ({ page }) => {
     .toBe(84)
 })
 
+test('arriver par une ancre place la section sous l’en-tête', async ({ page }) => {
+  await page.goto('/#mon-cv')
+  await hydrated(page)
+
+  await expect
+    .poll(async () => Math.round((await page.locator('#mon-cv').boundingBox())?.y ?? -1))
+    .toBe(84)
+})
+
 test.describe('mobile', () => {
   test.use({ viewport: { width: 390, height: 800 } })
 
