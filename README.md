@@ -46,6 +46,26 @@ Aucune n'est nécessaire en développement.
 | `MAIL_TRANSPORT`                               | `resend` ou `console` (envoi simulé). Par défaut `resend` avec `pnpm start`, `console` avec `pnpm dev` |
 | `RESEND_API_KEY`, `CONTACT_FROM`, `CONTACT_TO` | Obligatoires avec `resend` : sans elles, le serveur refuse de démarrer                                 |
 
+## Déployer
+
+L'image Docker contient le build, les PDF et les images. La CI la construit, la démarre comme sur le serveur, puis la publie sur `ghcr.io/lino004/portfolio`, étiquetée du sha du commit. Après une CI réussie sur `main`, [deploy.yml](.github/workflows/deploy.yml) la met en préproduction, puis en production une fois approuvée.
+
+Sur le serveur, derrière un reverse proxy qui gère le TLS :
+
+```
+/srv/portfolio/
+├─ compose.yaml, deploy.sh   copiés depuis deploy/
+├─ preprod/.env              port local 8082
+└─ production/.env           port local 8081
+```
+
+```sh
+deploy.sh preprod <sha>   # déployer un commit, ou revenir à un précédent
+deploy.sh preprod         # appliquer une modification du .env
+```
+
+Si la nouvelle image ne répond pas, le script relance la précédente. La clé SSH de GitHub Actions ne peut lancer que ce script. [deploy/goatcounter](deploy/goatcounter) contient la mesure d'audience et sa sauvegarde quotidienne.
+
 ## Architecture
 
 ```
@@ -71,6 +91,7 @@ navigateur ── src/entry-client.ts : relit l'état, puis hydrate
 | `src/views/`, `src/components/` | Pages et composants                                              |
 | `src/assets/styles/`            | Variables des deux thèmes et styles                              |
 | `scripts/`                      | Génération des PDF et images, budget de poids                    |
+| `deploy/`                       | Configuration et script du serveur                               |
 | `e2e/`                          | Tests Playwright                                                 |
 
 ## Décisions

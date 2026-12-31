@@ -1,4 +1,4 @@
-# lint, types, tests unitaires et build en parallèle, puis e2e contre le build de production.
+# lint, types, tests unitaires, build et image Docker en parallèle, puis e2e contre le build de production.
 name: CI
 
 on:
@@ -92,3 +92,39 @@ jobs:
             playwright-report/
             test-results/
           retention-days: 7
+
+  image:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE: ghcr.io/lino004/portfolio
+      IMAGE_TAG: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: docker build --tag "$IMAGE:$IMAGE_TAG" .
+      # Même script et même configuration que sur le serveur.
+      - name: Démarrer l'image comme en préproduction
+        env:
+          PORTFOLIO_ROOT: ${{ runner.temp }}/portfolio
+        run: |
+          mkdir -p "$PORTFOLIO_ROOT/preprod"
+          cp deploy/compose.yaml "$PORTFOLIO_ROOT/"
+          printf 'SITE_ENV=preprod\nMAIL_TRANSPORT=console\n' > "$PORTFOLIO_ROOT/preprod/.env"
+          bash deploy/deploy.sh preprod "$IMAGE_TAG"
+          for path in / /en/projects /media/cv-fullstack.pdf /media/og-en.png; do
+            curl --fail --silent --show-error --output /dev/null "http://127.0.0.1:8082$path"
+          done
+          curl --silent --head http://127.0.0.1:8082/ | grep -i '^x-robots-tag: noindex'
+      # Mise en ligne par deploy.yml, seulement si toute la CI réussit.
+      - name: Publier l'image
+        if: github.event_name == 'push'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$GITHUB_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          docker push --quiet "$IMAGE:$IMAGE_TAG"

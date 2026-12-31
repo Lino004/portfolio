@@ -1,0 +1,47 @@
+name: Déploiement
+description: Demande au serveur de lancer une image. La clé SSH ne peut y exécuter que deploy/deploy.sh.
+
+inputs:
+  site:
+    description: preprod ou production
+    required: true
+  tag:
+    description: Sha du commit à déployer
+    required: true
+  url:
+    description: Adresse publique à contrôler ensuite
+    required: true
+  ssh-target:
+    description: ssh://utilisateur@serveur:port
+    required: true
+  ssh-key:
+    description: Clé privée réservée au déploiement
+    required: true
+  ssh-known-hosts:
+    description: Empreinte du serveur, au format known_hosts
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        SITE: ${{ inputs.site }}
+        TAG: ${{ inputs.tag }}
+        SSH_TARGET: ${{ inputs.ssh-target }}
+        SSH_KEY: ${{ inputs.ssh-key }}
+        SSH_KNOWN_HOSTS: ${{ inputs.ssh-known-hosts }}
+      run: |
+        dir=$(mktemp -d)
+        trap 'rm -rf "$dir"' EXIT
+        umask 077
+        printf '%s\n' "$SSH_KEY" > "$dir/key"
+        printf '%s\n' "$SSH_KNOWN_HOSTS" > "$dir/known_hosts"
+        ssh -i "$dir/key" -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=15 \
+          -o StrictHostKeyChecking=yes -o "UserKnownHostsFile=$dir/known_hosts" \
+          "$SSH_TARGET" "$SITE $TAG"
+    # Par l'adresse publique : DNS, certificat et Caddy compris.
+    - shell: bash
+      env:
+        URL: ${{ inputs.url }}
+      run: curl --fail --silent --show-error --retry 5 --retry-all-errors --max-time 10 "$URL/healthz"
