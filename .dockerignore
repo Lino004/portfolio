@@ -1,0 +1,13 @@
+# Liste blanche : rien n'entre dans l'image sans être nommé, à commencer par les .env.
+*
+!public
+!scripts
+!src
+!env.d.ts
+!index.html
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!server.ts
+!tsconfig*.json
+!vite.config.ts

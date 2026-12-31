@@ -1,0 +1,23 @@
+# Commun à la production et à la préproduction. Lancé par deploy.sh, qui fournit IMAGE_TAG et HOST_PORT.
+services:
+  portfolio:
+    image: ghcr.io/lino004/portfolio:${IMAGE_TAG:?}
+    env_file: .env
+    environment:
+      PORT: 3000
+    ports:
+      # Boucle locale seulement : Docker contourne le pare-feu, un port sans adresse serait public.
+      - 127.0.0.1:${HOST_PORT:?}:3000
+    restart: unless-stopped
+    # Plus que les 10 s laissées par server.ts aux requêtes en cours.
+    stop_grace_period: 15s
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 256m
+    pids_limit: 100
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
