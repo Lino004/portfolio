@@ -1,6 +1,9 @@
 import { spawn, type ChildProcess } from 'node:child_process'
+import { once } from 'node:events'
 import process from 'node:process'
 import { expect, test } from '@playwright/test'
+
+const WEBSITE_ID = '3f1c9a52-7d0e-4b8a-9c36-5e2f8d41b7a0'
 
 // Le serveur des autres tests n'est pas « en production » : celui-ci a ses propres réglages.
 test.describe('serveur de production', () => {
@@ -19,6 +22,7 @@ test.describe('serveur de production', () => {
         SITE_ENV: 'production',
         SITE_URL: 'https://exemple.com/',
         STATS_URL: 'https://stats.exemple.com/',
+        STATS_WEBSITE_ID: WEBSITE_ID,
       },
       stdio: 'ignore',
     })
@@ -43,7 +47,9 @@ test.describe('serveur de production', () => {
     expect(home.headers()['x-robots-tag']).toBeUndefined()
     const html = await home.text()
     expect(html).toContain('<link rel="canonical" href="https://exemple.com/">')
-    expect(html).toContain('<meta name="stats-url" content="https://stats.exemple.com">')
+    expect(html).toContain(
+      `<meta name="stats" content="https://stats.exemple.com" data-website="${WEBSITE_ID}">`,
+    )
 
     const print = await request.get(`${origin}/cv/fullstack/print`)
     expect(print.headers()['x-robots-tag']).toBe('noindex')
@@ -56,6 +62,22 @@ test.describe('serveur de production', () => {
     expect(headers['content-security-policy']).toContain(
       "connect-src 'self' https://stats.exemple.com;",
     )
+  })
+
+  test('sans identifiant de site, la mesure d’audience empêche le démarrage', async () => {
+    const refused = spawn(process.execPath, ['server.ts', '--prod'], {
+      env: {
+        ...process.env,
+        PORT: '0',
+        MAIL_TRANSPORT: 'console',
+        SITE_ENV: 'production',
+        STATS_URL: 'https://stats.exemple.com',
+        STATS_WEBSITE_ID: '',
+      },
+      stdio: 'ignore',
+    })
+
+    expect((await once(refused, 'exit'))[0]).toBe(1)
   })
 
   test('robots.txt annonce le sitemap, et ses adresses répondent', async ({ request }) => {

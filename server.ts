@@ -13,7 +13,8 @@ type Contact = (
   body: unknown,
   ip: string,
 ) => Promise<{ status: number; fields?: Record<string, string> }>
-type SiteOptions = { origin: string; statsUrl?: string }
+type StatsOptions = { url: string; websiteId: string }
+type SiteOptions = { origin: string; stats?: StatsOptions }
 type ServerEntry = {
   createContact: (env: NodeJS.ProcessEnv) => Contact
   createContentApi: () => ContentApi
@@ -54,7 +55,7 @@ const shutdownTimeout = 10_000
 const isPublic = process.env.SITE_ENV === 'production'
 const site: SiteOptions = {
   origin: new URL(process.env.SITE_URL ?? 'https://mhyad.com').origin,
-  statsUrl: isPublic && process.env.STATS_URL ? new URL(process.env.STATS_URL).origin : undefined,
+  stats: isPublic ? readStats(process.env) : undefined,
 }
 // En production, l'envoi simulé se demande explicitement : sinon les messages se perdraient sans bruit.
 const env = { MAIL_TRANSPORT: isProd ? 'resend' : 'console', ...process.env }
@@ -80,6 +81,15 @@ app.use((_req, res, next) => {
   next()
 })
 
+/** Umami refuse sans bruit un identifiant invalide : mieux vaut l'apprendre au démarrage. */
+function readStats({ STATS_URL, STATS_WEBSITE_ID = '' }: NodeJS.ProcessEnv) {
+  if (!STATS_URL) return undefined
+  if (!/^[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}$/i.test(STATS_WEBSITE_ID)) {
+    throw new Error('STATS_WEBSITE_ID doit être l’identifiant du site dans Umami')
+  }
+  return { url: new URL(STATS_URL).origin, websiteId: STATS_WEBSITE_ID }
+}
+
 /** Les seuls scripts en ligne autorisés sont ceux d'index.html, reconnus à leur empreinte. */
 function contentSecurityPolicy(template: string): string {
   const hashes = [...template.matchAll(/<script>([^]*?)<\/script>/g)].map(([, script = '']) => {
@@ -92,7 +102,7 @@ function contentSecurityPolicy(template: string): string {
     ["script-src 'self'", ...hashes].join(' '),
     // Les composants passent des variables CSS dans des attributs `style`.
     "style-src-attr 'unsafe-inline'",
-    ["connect-src 'self'", site.statsUrl].filter(Boolean).join(' '),
+    ["connect-src 'self'", site.stats?.url].filter(Boolean).join(' '),
     "object-src 'none'",
     "base-uri 'none'",
     "form-action 'self'",
@@ -297,7 +307,7 @@ const server = app.listen(port, (error) => {
   if (error) throw error
   console.log(`[ssr] http://localhost:${port} (${isProd ? 'production' : 'développement'})`)
   if (isProd) {
-    const stats = site.statsUrl ?? 'aucune'
+    const stats = site.stats?.url ?? 'aucune'
     console.log(
       `[ssr] ${site.origin}, référencé : ${isPublic ? 'oui' : 'non'}, audience : ${stats}`,
     )

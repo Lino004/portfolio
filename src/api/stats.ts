@@ -1,7 +1,4 @@
-import type { Stats } from '@/types/stats'
-
-/** Code par lequel GoatCounter reconnaît un navigateur piloté, et l'écarte des visites. */
-const WEBDRIVER = '153'
+import type { Stats, StatsOptions } from '@/types/stats'
 
 const TRACKED_HOST = /^(?:www\.)?(linkedin|github|gitlab)\.com$/
 
@@ -20,31 +17,33 @@ const whenVisible = (send: () => void) => {
   document.addEventListener('visibilitychange', () => whenVisible(send), { once: true })
 }
 
-/** Envoie les visites à GoatCounter, sans cookie ni stockage. */
-const createStats = (statsUrl: string): Stats => {
+/** Envoie les visites à Umami, sans son script, ni cookie, ni stockage. */
+const createStats = ({ url, websiteId }: StatsOptions): Stats => {
   const send = (hit: Record<string, string>) => {
-    const params = new URLSearchParams({
+    const payload = {
+      website: websiteId,
+      hostname: location.hostname,
+      language: navigator.language,
+      screen: `${screen.width}x${screen.height}`,
       ...hit,
-      s: String(screen.width),
-      rnd: Math.random().toString(36).slice(2, 7),
-    })
-    if (navigator.webdriver) params.set('b', WEBDRIVER)
-    navigator.sendBeacon(`${statsUrl}/count?${params}`)
+    }
+    // Une chaîne part en `text/plain` : le navigateur n'a pas d'autorisation CORS à demander.
+    navigator.sendBeacon(`${url}/api/send`, JSON.stringify({ type: 'event', payload }))
   }
   // La provenance ne vaut que pour la première page : ensuite, le visiteur vient du site.
-  let source: Record<string, string> = {}
-  if (location.search) source.q = location.search
-  if (document.referrer && new URL(document.referrer).origin !== location.origin) {
-    source.r = document.referrer
-  }
+  let query = location.search
+  let referrer = document.referrer
+  if (referrer && new URL(referrer).origin === location.origin) referrer = ''
+  let currentPath = location.pathname
 
   const stats: Stats = {
     page: (path, title) => {
-      const hit = { p: path, t: title, ...source }
-      source = {}
+      const hit = { url: path + query, title, ...(referrer && { referrer }) }
+      currentPath = path
+      query = referrer = ''
       whenVisible(() => send(hit))
     },
-    event: (name) => send({ p: name, e: 'true' }),
+    event: (name) => send({ name, url: currentPath }),
   }
 
   const trackLink = ({ target }: Event) => {
