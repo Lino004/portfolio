@@ -1,0 +1,61 @@
+# Après une CI réussie sur main : préproduction, puis production une fois approuvée.
+# Un environnement sans adresse (variables PREPROD_URL et PRODUCTION_URL du dépôt) est ignoré.
+name: Déploiement
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  preprod:
+    # `push` : la branche d'un fork peut aussi s'appeler main.
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      vars.PREPROD_URL != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment:
+      name: preprod
+      url: ${{ vars.PREPROD_URL }}
+    concurrency: deploy-preprod
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/deploy
+        with:
+          site: preprod
+          tag: ${{ github.event.workflow_run.head_sha }}
+          url: ${{ vars.PREPROD_URL }}
+          ssh-target: ${{ secrets.SSH_TARGET }}
+          ssh-key: ${{ secrets.SSH_KEY }}
+          ssh-known-hosts: ${{ secrets.SSH_KNOWN_HOSTS }}
+
+  production:
+    needs: preprod
+    if: vars.PRODUCTION_URL != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    # L'approbation se règle sur l'environnement GitHub : à créer avant PRODUCTION_URL.
+    environment:
+      name: production
+      url: ${{ vars.PRODUCTION_URL }}
+    concurrency: deploy-production
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/deploy
+        with:
+          site: production
+          tag: ${{ github.event.workflow_run.head_sha }}
+          url: ${{ vars.PRODUCTION_URL }}
+          ssh-target: ${{ secrets.SSH_TARGET }}
+          ssh-key: ${{ secrets.SSH_KEY }}
+          ssh-known-hosts: ${{ secrets.SSH_KNOWN_HOSTS }}
