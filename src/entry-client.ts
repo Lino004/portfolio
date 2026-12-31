@@ -16,8 +16,9 @@ const state = document.getElementById('app-state')?.textContent
 if (state) hydrate(queryClient, JSON.parse(state))
 
 // Absente hors production : rien n'est alors envoyé.
-const statsUrl = document.querySelector<HTMLMetaElement>(`meta[name="${STATS_META}"]`)?.content
-const stats = statsUrl ? createStats(statsUrl) : undefined
+const statsMeta = document.querySelector<HTMLMetaElement>(`meta[name="${STATS_META}"]`)
+const stats =
+  statsMeta && createStats({ url: statsMeta.content, websiteId: statsMeta.dataset.website ?? '' })
 if (stats) app.provide(STATS_KEY, stats)
 
 const countPage = (route: RouteLocationNormalized) => {

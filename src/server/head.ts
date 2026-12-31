@@ -37,13 +37,15 @@ export const alternates = (path: (lang: Lang) => string | undefined, origin: str
 export const renderHead = (
   router: Router,
   route: RouteLocationNormalized,
-  { origin, statsUrl }: SiteOptions,
+  { origin, stats }: SiteOptions,
 ) => {
   const title = pageTitle(route)
   const path = pagePath(router, route)
   const common = [
     `<title>${escapeHtml(title)}</title>`,
-    ...(statsUrl ? [meta(STATS_META, statsUrl)] : []),
+    ...(stats
+      ? [tag('meta', { name: STATS_META, content: stats.url, 'data-website': stats.websiteId })]
+      : []),
   ]
   if (!path) return common.join('')
 

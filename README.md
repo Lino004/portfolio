@@ -42,7 +42,7 @@ Aucune n'est nécessaire en développement.
 | `PORT`                                         | Port d'écoute, 5173 par défaut                                                                         |
 | `SITE_ENV`                                     | `production` autorise le référencement, la mesure d'audience et HSTS ; sinon tout est en `noindex`     |
 | `SITE_URL`                                     | Origine des adresses canoniques et du sitemap, `https://mhyad.com` par défaut                          |
-| `STATS_URL`                                    | Origine de l'instance GoatCounter ; ignorée hors production                                            |
+| `STATS_URL`, `STATS_WEBSITE_ID`                | Origine de l'instance Umami et identifiant du site ; ignorées hors production                          |
 | `MAIL_TRANSPORT`                               | `resend` ou `console` (envoi simulé). Par défaut `resend` avec `pnpm start`, `console` avec `pnpm dev` |
 | `RESEND_API_KEY`, `CONTACT_FROM`, `CONTACT_TO` | Obligatoires avec `resend` : sans elles, le serveur refuse de démarrer                                 |
 
@@ -64,7 +64,7 @@ deploy.sh preprod <sha>   # déployer un commit, ou revenir à un précédent
 deploy.sh preprod         # appliquer une modification du .env
 ```
 
-Si la nouvelle image ne répond pas, le script relance la précédente. La clé SSH de GitHub Actions ne peut lancer que ce script. [deploy/goatcounter](deploy/goatcounter) contient la mesure d'audience et sa sauvegarde quotidienne.
+Si la nouvelle image ne répond pas, le script relance la précédente. La clé SSH de GitHub Actions ne peut lancer que ce script.
 
 ## Architecture
 
@@ -104,7 +104,7 @@ navigateur ── src/entry-client.ts : relit l'état, puis hydrate
 - **Les CV en PDF sont imprimés depuis le site** au moment du build : il n'y a pas de second modèle à tenir à jour.
 - **Utilisable sans JavaScript.** Navigation, filtres et téléchargements sont des liens. L'adresse email remplace le formulaire.
 - **Peu de dépendances.** Six à l'exécution. L'appel à Resend, la limitation de débit et l'envoi des statistiques tiennent chacun dans un court fichier.
-- **Mesure d'audience sans cookie**, avec une instance GoatCounter hébergée à part. Rien de ce qui est saisi dans le formulaire n'est transmis.
+- **Mesure d'audience sans cookie**, avec une instance Umami hébergée à part et sans charger son script. Rien de ce qui est saisi dans le formulaire n'est transmis.
 
 ### Sécurité
 

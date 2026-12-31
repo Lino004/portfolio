@@ -71,11 +71,14 @@ describe('métadonnées', () => {
   })
 
   it('ne transmet l’adresse des statistiques que si elle est réglée', async () => {
-    const statsUrl = 'https://stats.mhyad.com'
+    const stats = {
+      url: 'https://stats.mhyad.com',
+      websiteId: '3f1c9a52-7d0e-4b8a-9c36-5e2f8d41b7a0',
+    }
 
     expect(await readHead('/')).not.toContain('stats')
-    expect(await readHead('/', { origin: ORIGIN, statsUrl })).toContain(
-      `<meta name="stats-url" content="${statsUrl}">`,
+    expect(await readHead('/', { origin: ORIGIN, stats })).toContain(
+      `<meta name="stats" content="${stats.url}" data-website="${stats.websiteId}">`,
     )
   })
 })
